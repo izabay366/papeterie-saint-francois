@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "server": "node server/server.js",
+    "provision-admin": "node server/provision-admin.js",
     "dev:all": "node server/server.js & vite",
     "build": "tsc && vite build",
     "check:server": "node --check server/server.js",
@@ -16,8 +17,10 @@
     "@supabase/supabase-js": "^2.48.1",
     "clsx": "^2.1.1",
     "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
     "express": "^4.21.2",
     "lucide-react": "^0.475.0",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.29.0",

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { MessageCircle, Menu, X, Globe, Check } from "lucide-react";
+import { Menu, X, Globe, Check } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { businessLogos } from "@/data/businessData";
 
 export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,12 +31,17 @@ export const Header: React.FC = () => {
         <div className="flex items-center justify-between h-20">
           
           {/* Left: Logo & Brand Name */}
-          <Link to="/" onClick={closeMobile} className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-serif font-black text-xl shadow-md group-hover:bg-blue-700 transition-colors">
-              SF
+          <Link to="/" onClick={closeMobile} className="sf-header-brand flex items-center gap-3 group">
+            <div className="sf-header-logos" aria-label="Papeterie Saint François and Joyful Advisor">
+              <span className="sf-header-logo">
+                <img src={businessLogos.papeterie} alt="Papeterie Saint François logo" />
+              </span>
+              <span className="sf-header-logo">
+                <img src={businessLogos.joyfulAdvisor} alt="Joyful Advisor logo" />
+              </span>
             </div>
             <div>
-              <span className="font-serif font-bold text-lg tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors block">
+              <span className="sf-header-brand-name font-serif font-bold text-lg tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors block">
                 {t.nav.groupName}
               </span>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 block -mt-0.5">
@@ -76,7 +81,7 @@ export const Header: React.FC = () => {
                 title={t.nav.languageTitle}
               >
                 <Globe className="w-3.5 h-3.5 text-blue-600" />
-                <span>{language === 'EN' ? 'English (EN)' : 'Kinyarwanda (RW)'}</span>
+                <span>{language === 'EN' ? 'English (EN)' : language === 'RW' ? 'Kinyarwanda (RW)' : 'Français (FR)'}</span>
               </button>
 
               {langDropdownOpen && (
@@ -109,20 +114,22 @@ export const Header: React.FC = () => {
                     <span>{t.nav.kinyarwanda}</span>
                     {language === 'RW' && <Check className="w-3.5 h-3.5 text-blue-600" />}
                   </button>
+
+                  <button
+                    onClick={() => {
+                      setLanguage('FR');
+                      setLangDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold ${
+                      language === 'FR' ? 'bg-blue-50 text-blue-600 font-bold' : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>{t.nav.french}</span>
+                    {language === 'FR' && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                  </button>
                 </div>
               )}
             </div>
-
-            {/* WhatsApp Outlined Button */}
-            <a
-              href={getWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-emerald-500 text-emerald-600 hover:bg-emerald-50 rounded-full px-4 py-2 text-xs font-bold transition-all"
-            >
-              <MessageCircle className="w-4 h-4 fill-emerald-500 text-white" />
-              <span>{t.nav.chatWhatsApp}</span>
-            </a>
 
             {/* Contact Us Solid Blue Rounded Button */}
             <Link
@@ -136,10 +143,10 @@ export const Header: React.FC = () => {
           {/* Mobile hamburger menu button */}
           <div className="lg:hidden flex items-center gap-2">
             <button
-              onClick={() => setLanguage(language === 'EN' ? 'RW' : 'EN')}
+              onClick={() => setLanguage(language === 'EN' ? 'RW' : language === 'RW' ? 'FR' : 'EN')}
               className="px-2.5 py-1 rounded-full border border-slate-200 text-xs font-bold text-slate-700 bg-slate-50"
             >
-              {language === 'EN' ? 'RW' : 'EN'}
+              {language === 'EN' ? 'RW' : language === 'RW' ? 'FR' : 'EN'}
             </button>
 
             <button
@@ -164,8 +171,13 @@ export const Header: React.FC = () => {
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
-                    SF
+                  <div className="sf-header-logos sf-header-logos--drawer" aria-label="Papeterie Saint François and Joyful Advisor">
+                    <span className="sf-header-logo">
+                      <img src={businessLogos.papeterie} alt="Papeterie Saint François logo" />
+                    </span>
+                    <span className="sf-header-logo">
+                      <img src={businessLogos.joyfulAdvisor} alt="Joyful Advisor logo" />
+                    </span>
                   </div>
                   <span className="font-serif font-bold text-sm text-slate-900">
                     {t.nav.groupName}
@@ -197,6 +209,14 @@ export const Header: React.FC = () => {
                 >
                   {t.nav.kinyarwanda}
                 </button>
+                <button
+                  onClick={() => setLanguage('FR')}
+                  className={`flex-1 py-1.5 rounded-xl transition-all ${
+                    language === 'FR' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  {t.nav.french}
+                </button>
               </div>
 
               {/* Mobile Navigation Links */}
@@ -222,17 +242,6 @@ export const Header: React.FC = () => {
             </div>
 
             <div className="pt-6 border-t border-slate-100 space-y-3">
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeMobile}
-                className="w-full inline-flex items-center justify-center gap-2 border border-emerald-500 text-emerald-600 font-bold py-3 rounded-full text-sm"
-              >
-                <MessageCircle className="w-4 h-4 fill-emerald-500 text-white" />
-                <span>{t.nav.chatWhatsApp}</span>
-              </a>
-
               <Link
                 to="/contact"
                 onClick={closeMobile}

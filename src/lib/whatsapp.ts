@@ -1,4 +1,5 @@
 import { groupInfo } from "@/data/businessData";
+import type { Language } from "@/i18n/translations";
 
 export function getWhatsAppUrl(message?: string): string {
   const number = groupInfo.whatsapp; // 250788247068
@@ -7,12 +8,26 @@ export function getWhatsAppUrl(message?: string): string {
   return `https://wa.me/${number}?text=${encoded}`;
 }
 
-export function getProductInquiryUrl(productName: string): string {
-  return getWhatsAppUrl(`Hello Papeterie Saint François, I would like to order or inquire about "${productName}". Please send me pricing and availability.`);
+export function getProductInquiryUrl(productName: string, language: Language = "EN"): string {
+  const messages: Record<Language, string> = {
+    EN: `Hello Papeterie Saint François, I would like to order or inquire about "${productName}". Please send me pricing and availability.`,
+    RW: `Muraho Papeterie Saint François, ndifuza gutumiza cyangwa kubaza kuri "${productName}". Nyamuneka mumbwire igiciro n'uko iboneka.`,
+    FR: `Bonjour Papeterie Saint François, je souhaite commander ou me renseigner sur « ${productName} ». Merci de me communiquer le prix et la disponibilité.`,
+  };
+  return getWhatsAppUrl(messages[language]);
 }
 
-export function getServiceInquiryUrl(serviceTitle: string, company: "Papeterie" | "Joyful Advisor"): string {
-  return getWhatsAppUrl(`Hello ${company}, I am interested in your service: "${serviceTitle}". Please provide me with details on how to get started.`);
+export function getServiceInquiryUrl(
+  serviceTitle: string,
+  company: "Papeterie" | "Joyful Advisor",
+  language: Language = "EN",
+): string {
+  const messages: Record<Language, string> = {
+    EN: `Hello ${company}, I am interested in your service: "${serviceTitle}". Please provide me with details on how to get started.`,
+    RW: `Muraho ${company}, nshishikajwe na serivisi ya "${serviceTitle}". Nyamuneka munsobanurire uko nyibona.`,
+    FR: `Bonjour ${company}, votre service « ${serviceTitle} » m'intéresse. Pourriez-vous m'indiquer comment en bénéficier?`,
+  };
+  return getWhatsAppUrl(messages[language]);
 }
 
 export function getPublicationInquiryUrl(): string {

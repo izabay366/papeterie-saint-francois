@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { papeterieProducts, papeterieServices, joyfulServices } from "@/data/businessData";
+import { businessLogos, papeterieProducts, papeterieServices, joyfulServices } from "@/data/businessData";
 import { api, CustomerInquiry, IdeaSubmission } from "@/services/api";
 import { ProductItem, ServiceItem } from "@/types";
+import { supabase, supabaseConfigError } from "@/lib/supabase";
+import type { Session } from "@supabase/supabase-js";
 import {
   Package,
   Briefcase,
   MessageSquare,
   Lightbulb,
   LogOut,
-  Lock
+  Lock,
+  ArrowLeft,
+  Pencil,
+  Trash2
 } from "lucide-react";
 
 type ProductFormState = Omit<ProductItem, "id">;
@@ -46,6 +51,12 @@ export const AdminDashboard: React.FC = () => {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [authStep, setAuthStep] = useState<"credentials" | "enroll" | "verify">("credentials");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaFactorId, setMfaFactorId] = useState("");
+  const [mfaQrCode, setMfaQrCode] = useState("");
+  const [mfaSecret, setMfaSecret] = useState("");
 
   const [activeTab, setActiveTab] = useState<"overview" | "inquiries" | "ideas" | "products" | "services">("overview");
 
@@ -59,12 +70,21 @@ export const AdminDashboard: React.FC = () => {
   const [isProductFormOpen, setProductFormOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [productForm, setProductForm] = useState<ProductFormState>(emptyProductForm);
+  const [isProductImageUploading, setProductImageUploading] = useState(false);
   const [isServiceFormOpen, setServiceFormOpen] = useState(false);
   const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
   const [serviceForm, setServiceForm] = useState<ServiceFormState>(emptyServiceForm);
 
   useEffect(() => {
-    if (!adminToken) return;
+    if (!supabase) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAdminToken(session?.access_token || "");
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!adminToken || !isAuthenticated) return;
     async function loadData() {
       const [inqs, ids] = await Promise.all([
         api.getInquiries(adminToken),
@@ -76,7 +96,7 @@ export const AdminDashboard: React.FC = () => {
     loadData().catch((error: unknown) => {
       setCatalogError(error instanceof Error ? error.message : "Could not load admin records.");
     });
-  }, [adminToken]);
+  }, [adminToken, isAuthenticated]);
 
   const loadCatalog = async (token: string) => {
     const [items, serviceCatalog] = await Promise.all([
@@ -90,18 +110,108 @@ export const AdminDashboard: React.FC = () => {
     setServices(loadedServices);
   };
 
+  const finishAdminLogin = async (session: Session) => {
+    await loadCatalog(session.access_token);
+    setAdminToken(session.access_token);
+    setLoginEmail(session.user.email || loginEmail);
+    setIsAuthenticated(true);
+    setAuthStep("credentials");
+    setLoginPassword("");
+    setMfaCode("");
+    setMfaFactorId("");
+    setMfaQrCode("");
+    setMfaSecret("");
+    setLoginError("");
+  };
+
+  const continueWithMfa = async (session: Session) => {
+    if (!supabase) throw new Error("Supabase authentication is not configured for this website.");
+
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) throw assuranceError;
+    if (assurance.currentLevel === "aal2" && assurance.nextLevel === "aal2") {
+      await finishAdminLogin(session);
+      return;
+    }
+
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) throw factorsError;
+
+    const verifiedFactor = factors.totp.find(factor => factor.status === "verified");
+    if (verifiedFactor) {
+      setMfaFactorId(verifiedFactor.id);
+      setAuthStep("verify");
+      return;
+    }
+
+    for (const factor of factors.totp) {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+      if (error) throw error;
+    }
+
+    const { data: enrollment, error: enrollmentError } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Saint Francois Admin",
+    });
+    if (enrollmentError) throw enrollmentError;
+
+    setMfaFactorId(enrollment.id);
+    setMfaQrCode(enrollment.totp.qr_code);
+    setMfaSecret(enrollment.totp.secret);
+    setAuthStep("enroll");
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError("");
+    setAuthBusy(true);
     try {
-      const result = await api.adminLogin(loginEmail, loginPassword);
-      await loadCatalog(result.token);
-      setAdminToken(result.token);
-      setLoginEmail(result.user.email);
-      setIsAuthenticated(true);
+      if (!supabase) {
+        throw new Error(supabaseConfigError || "Supabase authentication is not configured in the frontend environment.");
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error("Supabase did not create an admin session.");
       setLoginPassword("");
+      await continueWithMfa(data.session);
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Could not sign in.");
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleMfaVerification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    setAuthBusy(true);
+    try {
+      if (!supabase || !mfaFactorId) {
+        throw new Error("The authenticator setup is incomplete. Sign in again to restart it.");
+      }
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: mfaFactorId,
+      });
+      if (challengeError) throw challengeError;
+
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.id,
+        code: mfaCode.trim(),
+      });
+      if (verifyError) throw verifyError;
+
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) throw new Error("The verified admin session could not be loaded.");
+      await finishAdminLogin(sessionData.session);
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : "Authenticator verification failed.");
+    } finally {
+      setAuthBusy(false);
     }
   };
 
@@ -148,6 +258,36 @@ export const AdminDashboard: React.FC = () => {
     setProductFormOpen(true);
     setCatalogError("");
     setCatalogMessage("");
+  };
+
+  const uploadProductImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!supportedTypes.includes(file.type)) {
+      setCatalogError("Choose a JPG, PNG, or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setCatalogError("Choose an image smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setProductImageUploading(true);
+    setCatalogError("");
+    setCatalogMessage("");
+    try {
+      const imageUrl = await api.uploadProductImage(file, adminToken);
+      setProductForm(current => ({ ...current, imageUrl }));
+    } catch (error) {
+      setCatalogError(error instanceof Error ? error.message : "Could not upload product image.");
+    } finally {
+      setProductImageUploading(false);
+      event.target.value = "";
+    }
   };
 
   const saveProduct = async (event: React.FormEvent) => {
@@ -215,7 +355,11 @@ export const AdminDashboard: React.FC = () => {
         imageUrl: serviceForm.imageUrl?.trim() || "",
         badge: serviceForm.badge?.trim() || "",
         deliverables: serviceForm.deliverablesText.split("\n").map(item => item.trim()).filter(Boolean),
-        partnerLogos: serviceForm.partnerLogosText.split("\n").map(item => item.trim()).filter(Boolean),
+        partnerLogos: serviceForm.category === "egov_secretariat" ||
+          serviceForm.category === "it_training" ||
+          serviceForm.category === "training"
+          ? serviceForm.partnerLogosText.split("\n").map(item => item.trim()).filter(Boolean)
+          : [],
       };
       const saved = editingServiceId
         ? await api.updateService({ ...values, id: editingServiceId }, adminToken)
@@ -247,19 +391,45 @@ export const AdminDashboard: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await api.adminLogout(adminToken);
+      if (!supabase) throw new Error("Supabase authentication is not configured.");
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : "Could not end the admin session.");
     } finally {
       setAdminToken("");
       setIsAuthenticated(false);
+      setAuthStep("credentials");
+      setMfaFactorId("");
+      setMfaQrCode("");
+      setMfaSecret("");
+      setMfaCode("");
+    }
+  };
+
+  const cancelMfaSetup = async () => {
+    try {
+      if (supabase) {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+      }
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : "Could not cancel authenticator setup.");
+    } finally {
+      setAdminToken("");
+      setIsAuthenticated(false);
+      setAuthStep("credentials");
+      setMfaFactorId("");
+      setMfaQrCode("");
+      setMfaSecret("");
+      setMfaCode("");
     }
   };
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4">
-        <div className="bg-slate-950 border border-slate-800 max-w-md w-full rounded-3xl p-8 space-y-6 shadow-2xl">
+      <div className="admin-login min-h-screen text-white flex items-center justify-center p-4">
+        <div className="admin-login-card max-w-md w-full rounded-3xl p-8 space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
@@ -276,42 +446,152 @@ export const AdminDashboard: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4 text-xs">
-            <div>
-              <label className="text-slate-300 block mb-1 font-semibold">Owner Email</label>
-              <input
-                type="email"
-                required
-                placeholder="admin@saintfrancoisgroup.rw"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+          {authStep === "credentials" && (
+            <form onSubmit={handleLogin} className="space-y-4 text-xs">
+              <div>
+                <label className="text-slate-300 block mb-1 font-semibold">Owner Email</label>
+                <input
+                  type="email"
+                  required
+                  autoComplete="username"
+                  placeholder="admin@saintfrancoisgroup.rw"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <div>
-              <label className="text-slate-300 block mb-1 font-semibold">Password</label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••••••"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+              <div>
+                <label className="text-slate-300 block mb-1 font-semibold">Password</label>
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
 
-            <button
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-full text-xs transition-all shadow-md mt-2"
+              <button
+                type="submit"
+                disabled={authBusy}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-full text-xs transition-all shadow-md mt-2 disabled:cursor-wait disabled:opacity-60"
+              >
+                {authBusy ? "Checking credentials…" : "Continue securely"}
+              </button>
+            </form>
+          )}
+
+          {authStep === "enroll" && (
+            <div className="space-y-4 text-center text-xs">
+              <div>
+                <h3 className="font-bold text-white">Set up your authenticator</h3>
+                <p className="mt-1 text-slate-400">
+                  Scan this QR code with an authenticator app on your phone. The app will generate a new sign-in code; no SMS is sent.
+                </p>
+              </div>
+              {mfaQrCode && (
+                <img
+                  src={mfaQrCode}
+                  alt="One-time QR code for setting up admin two-factor authentication"
+                  className="mx-auto h-44 w-44 rounded-xl bg-white p-2"
+                />
+              )}
+              {mfaSecret && (
+                <p className="text-left text-slate-400">
+                  Can’t scan? Enter this setup key in your authenticator app:
+                  <code className="mt-2 block break-all rounded-lg bg-slate-950 p-3 text-center text-blue-200 select-all">
+                    {mfaSecret}
+                  </code>
+                </p>
+              )}
+              <form onSubmit={handleMfaVerification} className="space-y-3 text-left">
+                <label htmlFor="admin-mfa-code" className="text-slate-300 block font-semibold">
+                  Enter the 6-digit code from your app
+                </label>
+                <input
+                  id="admin-mfa-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={mfaCode}
+                  onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-center text-lg tracking-[0.4em] text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <button
+                  type="submit"
+                  disabled={authBusy || mfaCode.length !== 6}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-full text-xs transition-all shadow-md disabled:cursor-wait disabled:opacity-60"
+                >
+                  {authBusy ? "Verifying…" : "Verify and enable protection"}
+                </button>
+              </form>
+              <button
+                type="button"
+                onClick={cancelMfaSetup}
+                className="text-slate-400 hover:text-white"
+              >
+                Cancel setup
+              </button>
+            </div>
+          )}
+
+          {authStep === "verify" && (
+            <div className="space-y-4 text-xs">
+              <div className="text-center">
+                <h3 className="font-bold text-white">Verify it’s you</h3>
+                <p className="mt-1 text-slate-400">
+                  Open your authenticator app and enter its current 6-digit code.
+                </p>
+              </div>
+              <form onSubmit={handleMfaVerification} className="space-y-3">
+                <label htmlFor="admin-mfa-code" className="text-slate-300 block font-semibold">
+                  Authenticator code
+                </label>
+                <input
+                  id="admin-mfa-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={mfaCode}
+                  onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-center text-lg tracking-[0.4em] text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <button
+                  type="submit"
+                  disabled={authBusy || mfaCode.length !== 6}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-full text-xs transition-all shadow-md disabled:cursor-wait disabled:opacity-60"
+                >
+                  {authBusy ? "Verifying…" : "Verify and sign in"}
+                </button>
+              </form>
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={cancelMfaSetup}
+                  className="text-slate-400 hover:text-white"
+                >
+                  Cancel sign-in
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-center pt-1">
+            <Link
+              to="/"
+              className="group inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/40 px-4 py-2.5 text-xs font-semibold text-slate-300 transition-colors hover:border-blue-400/50 hover:bg-blue-500/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
             >
-              Sign In to Management Dashboard
-            </button>
-          </form>
-
-          <div className="text-center pt-2">
-            <Link to="/" className="text-xs text-slate-500 hover:text-slate-300">
-              ← Return to Public Website
+              <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+              Return to Public Website
             </Link>
           </div>
         </div>
@@ -325,26 +605,44 @@ export const AdminDashboard: React.FC = () => {
   const newIdeasCount = ideas.filter(i => i.status === "new").length;
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
+    <div className="admin-dashboard min-h-screen flex flex-col">
+      <video
+        className="admin-background-video"
+        autoPlay
+        loop
+        muted
+        playsInline
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        <source src="/admin-dashboard-background.mp4" type="video/mp4" />
+      </video>
+      <div className="admin-background-overlay" aria-hidden="true" />
+
       {/* Admin Header */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 py-4 px-6 flex items-center justify-between">
+      <header className="admin-topbar text-white py-4 px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold font-serif text-sm">
-            SF
+          <div className="admin-brand-logos" aria-label="Papeterie Saint François and Joyful Advisor">
+            <div className="admin-brand-logo">
+              <img src={businessLogos.papeterie} alt="Papeterie Saint François logo" />
+            </div>
+            <div className="admin-brand-logo">
+              <img src={businessLogos.joyfulAdvisor} alt="Joyful Advisor logo" />
+            </div>
           </div>
           <div>
-            <h1 className="font-bold text-sm">Saint François Business Group — Owner Dashboard</h1>
-            <span className="text-[10px] text-slate-400">Authenticated as: {loginEmail}</span>
+            <h1 className="font-bold text-sm">Saint François Business Group</h1>
+            <span className="text-[11px] text-slate-400">Papeterie · Joyful Advisor · Signed in as {loginEmail}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <Link to="/" className="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700">
+          <Link to="/" className="admin-topbar-link text-xs text-slate-300 hover:text-white px-3 py-2 rounded-lg border border-slate-700">
             View Public Site
           </Link>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1.5 bg-red-600/20 text-red-300 hover:bg-red-600/30 border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold"
+            className="admin-logout flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
@@ -353,86 +651,100 @@ export const AdminDashboard: React.FC = () => {
       </header>
 
       {/* Main Admin Area */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        
-        {/* Metric Cards (Milestone 8) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
-              <span>Catalog Products</span>
-              <Package className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="text-3xl font-bold font-serif text-slate-900">{totalProducts}</div>
-            <span className="text-[11px] text-emerald-600 font-medium">All published live</span>
+      <div className="admin-content max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="admin-welcome">
+          <div>
+            <span className="admin-eyebrow">Management overview</span>
+            <h2>Good to see you</h2>
+            <p>Keep track of your catalog and the latest messages from your community.</p>
+          </div>
+          <div className="admin-date">
+            <span>Today</span>
+            <strong>{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</strong>
+          </div>
+        </div>
+
+        <div className="admin-metrics grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="admin-metric-card admin-metric-card--products bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="admin-metric-icon"><Package aria-hidden="true" /></div>
+            <div className="admin-metric-label">Catalog products</div>
+            <div className="admin-metric-value">{totalProducts}</div>
+            <span className="admin-metric-note">All published live</span>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
-              <span>Active Services</span>
-              <Briefcase className="w-4 h-4 text-emerald-600" />
-            </div>
-            <div className="text-3xl font-bold font-serif text-slate-900">{totalServices}</div>
-            <span className="text-[11px] text-slate-500">Papeterie & Joyful Advisor</span>
+          <div className="admin-metric-card admin-metric-card--services bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="admin-metric-icon"><Briefcase aria-hidden="true" /></div>
+            <div className="admin-metric-label">Active services</div>
+            <div className="admin-metric-value">{totalServices}</div>
+            <span className="admin-metric-note">Papeterie & Joyful Advisor</span>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
-              <span>New Inquiries</span>
-              <MessageSquare className="w-4 h-4 text-orange-600" />
-            </div>
-            <div className="text-3xl font-bold font-serif text-orange-600">{newInquiriesCount}</div>
-            <span className="text-[11px] text-slate-500">{inquiries.length} total received</span>
+          <div className="admin-metric-card admin-metric-card--inquiries bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="admin-metric-icon"><MessageSquare aria-hidden="true" /></div>
+            <div className="admin-metric-label">New inquiries</div>
+            <div className="admin-metric-value">{newInquiriesCount}</div>
+            <span className="admin-metric-note">{inquiries.length} total received</span>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-bold uppercase">
-              <span>Idea Submissions</span>
-              <Lightbulb className="w-4 h-4 text-amber-500" />
-            </div>
-            <div className="text-3xl font-bold font-serif text-amber-600">{newIdeasCount}</div>
-            <span className="text-[11px] text-slate-500">Community recommendations</span>
+          <div className="admin-metric-card admin-metric-card--ideas bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="admin-metric-icon"><Lightbulb aria-hidden="true" /></div>
+            <div className="admin-metric-label">Idea submissions</div>
+            <div className="admin-metric-value">{newIdeasCount}</div>
+            <span className="admin-metric-note">Community recommendations</span>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+        <div className="admin-tabs flex items-center gap-2 border-b border-slate-200 pb-3" role="tablist" aria-label="Dashboard sections">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "overview"}
             onClick={() => setActiveTab("overview")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === "overview" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-700 hover:bg-slate-200"
-            }`}
+            className={`admin-tab ${activeTab === "overview" ? "is-active" : ""}`}
           >
-            Inquiries Management ({inquiries.length})
+            <MessageSquare aria-hidden="true" />
+            <span>Inquiries</span>
+            <span className="admin-tab-count">{inquiries.length}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "ideas"}
             onClick={() => setActiveTab("ideas")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === "ideas" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-700 hover:bg-slate-200"
-            }`}
+            className={`admin-tab ${activeTab === "ideas" ? "is-active" : ""}`}
           >
-            Community Ideas ({ideas.length})
+            <Lightbulb aria-hidden="true" />
+            <span>Community ideas</span>
+            <span className="admin-tab-count">{ideas.length}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "products"}
             onClick={() => setActiveTab("products")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === "products" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-700 hover:bg-slate-200"
-            }`}
+            className={`admin-tab ${activeTab === "products" ? "is-active" : ""}`}
           >
-            Products ({totalProducts})
+            <Package aria-hidden="true" />
+            <span>Products</span>
+            <span className="admin-tab-count">{totalProducts}</span>
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "services"}
             onClick={() => setActiveTab("services")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === "services" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-slate-700 hover:bg-slate-200"
-            }`}
+            className={`admin-tab ${activeTab === "services" ? "is-active" : ""}`}
           >
-            Services ({totalServices})
+            <Briefcase aria-hidden="true" />
+            <span>Services</span>
+            <span className="admin-tab-count">{totalServices}</span>
           </button>
         </div>
 
         {/* Tab 1: Inquiries Management */}
         {activeTab === "overview" && (
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="admin-panel bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h3 className="font-serif font-bold text-lg text-slate-900">Customer Inquiries & Quotation Requests</h3>
@@ -496,7 +808,7 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab 2: Idea Submissions */}
         {activeTab === "ideas" && (
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="admin-panel bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-slate-100">
               <h3 className="font-serif font-bold text-lg text-slate-900">"Share Your Ideas & Suggestions" Submissions</h3>
               <p className="text-xs text-slate-500">Suggestions submitted by students, schools, and business clients.</p>
@@ -552,7 +864,7 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Product Management */}
         {activeTab === "products" && (
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6 space-y-4">
+          <div className="admin-panel bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h3 className="font-serif font-bold text-lg text-slate-900">Manage Products</h3>
@@ -600,25 +912,40 @@ export const AdminDashboard: React.FC = () => {
                   Price (RWF)
                   <input required type="number" min="0" step="1" value={productForm.priceRwf} onChange={event => setProductForm({ ...productForm, priceRwf: Number(event.target.value) })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5" />
                 </label>
-                <label className="text-xs font-semibold text-slate-700">
-                  Price (USD)
-                  <input required type="number" min="0" step="0.01" value={productForm.priceUsd} onChange={event => setProductForm({ ...productForm, priceUsd: Number(event.target.value) })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5" />
-                </label>
+            
                 <label className="text-xs font-semibold text-slate-700 md:col-span-2">
                   Description
                   <textarea required rows={3} value={productForm.description} onChange={event => setProductForm({ ...productForm, description: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5" />
                 </label>
                 <label className="text-xs font-semibold text-slate-700 md:col-span-2">
-                  Image URL (optional)
+                  Image URL (optional; you can also upload a picture)
                   <input type="url" value={productForm.imageUrl || ""} onChange={event => setProductForm({ ...productForm, imageUrl: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5" />
                 </label>
+                <div className="admin-image-upload md:col-span-2">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Choose a picture
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={uploadProductImage}
+                      disabled={isProductImageUploading}
+                      className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2.5 file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+                    />
+                  </label>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {isProductImageUploading ? "Uploading picture…" : "JPG, PNG, or WebP · maximum 5 MB"}
+                  </p>
+                  {productForm.imageUrl && (
+                    <img className="admin-image-preview" src={productForm.imageUrl} alt="Product image preview" />
+                  )}
+                </div>
                 <div className="flex gap-6 text-xs text-slate-700 md:col-span-2">
                   <label className="flex items-center gap-2"><input type="checkbox" checked={productForm.inStock} onChange={event => setProductForm({ ...productForm, inStock: event.target.checked })} /> In stock</label>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={productForm.featured || false} onChange={event => setProductForm({ ...productForm, featured: event.target.checked })} /> Featured</label>
                 </div>
                 <div className="flex justify-end gap-2 md:col-span-2">
                   <button type="button" onClick={() => setProductFormOpen(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</button>
-                  <button type="submit" className="rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700">Save product</button>
+                  <button type="submit" disabled={isProductImageUploading} className="rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">Save product</button>
                 </div>
               </form>
             )}
@@ -630,7 +957,7 @@ export const AdminDashboard: React.FC = () => {
                     <th className="p-3">Product Name</th>
                     <th className="p-3">Category</th>
                     <th className="p-3">Price (RWF)</th>
-                    <th className="p-3">Price (USD)</th>
+                  
                     <th className="p-3">Status</th>
                     <th className="p-3">Actions</th>
                   </tr>
@@ -641,16 +968,22 @@ export const AdminDashboard: React.FC = () => {
                       <td className="p-3 font-semibold text-slate-900">{p.name}</td>
                       <td className="p-3 uppercase text-[10px] font-bold text-slate-500">{p.category}</td>
                       <td className="p-3 font-bold text-slate-900">{p.priceRwf.toLocaleString()} RWF</td>
-                      <td className="p-3 text-slate-500">${p.priceUsd.toFixed(2)}</td>
+                    
                       <td className="p-3">
                         <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full text-[10px] font-bold">
                           {p.inStock ? "In stock" : "Out of stock"}
                         </span>
                       </td>
                       <td className="p-3">
-                        <div className="flex gap-2">
-                          <button type="button" onClick={() => editProduct(p)} className="font-semibold text-blue-700 hover:underline">Edit</button>
-                          <button type="button" onClick={() => removeProduct(p)} className="font-semibold text-red-600 hover:underline">Delete</button>
+                        <div className="admin-row-actions flex items-center gap-2">
+                          <button type="button" onClick={() => editProduct(p)} className="admin-action-button admin-action-button--edit" aria-label={`Edit ${p.name}`} title="Edit product">
+                            <Pencil aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                          <button type="button" onClick={() => removeProduct(p)} className="admin-action-button admin-action-button--delete" aria-label={`Delete ${p.name}`} title="Delete product">
+                            <Trash2 aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -663,7 +996,7 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Service Management */}
         {activeTab === "services" && (
-          <div className="space-y-5">
+          <div className="admin-services space-y-5">
             <div className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <div>
                 <h3 className="font-serif font-bold text-lg text-slate-900">Manage Services</h3>
@@ -693,7 +1026,7 @@ export const AdminDashboard: React.FC = () => {
                 </label>
                 <label className="text-xs font-semibold text-slate-700">
                   Page and category
-                  <select value={serviceForm.category} onChange={event => setServiceForm({ ...serviceForm, category: event.target.value as ServiceItem["category"] })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5">
+                  <select value={serviceForm.category} onChange={event => setServiceForm({ ...serviceForm, category: event.target.value as ServiceItem["category"], partnerLogosText: "" })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5">
                     <optgroup label="Papeterie">
                       <option value="it_training">IT training</option>
                       <option value="photography">Photography</option>
@@ -724,10 +1057,16 @@ export const AdminDashboard: React.FC = () => {
                   Deliverables (one per line)
                   <textarea rows={5} value={serviceForm.deliverablesText} onChange={event => setServiceForm({ ...serviceForm, deliverablesText: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5" />
                 </label>
-                <label className="text-xs font-semibold text-slate-700">
-                  Partner names (one per line, optional)
-                  <textarea rows={5} value={serviceForm.partnerLogosText} onChange={event => setServiceForm({ ...serviceForm, partnerLogosText: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5" />
-                </label>
+                {(serviceForm.category === "egov_secretariat" ||
+                  serviceForm.category === "it_training" ||
+                  serviceForm.category === "training") && (
+                  <label className="text-xs font-semibold text-slate-700">
+                    {serviceForm.category === "egov_secretariat"
+                      ? "Platforms & institutions we assist with (one per line)"
+                      : "Training partners (one per line, optional)"}
+                    <textarea rows={5} value={serviceForm.partnerLogosText} onChange={event => setServiceForm({ ...serviceForm, partnerLogosText: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5" />
+                  </label>
+                )}
                 <div className="flex justify-end gap-2 md:col-span-2">
                   <button type="button" onClick={() => setServiceFormOpen(false)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700">Cancel</button>
                   <button type="submit" className="rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700">Save service</button>
@@ -737,15 +1076,21 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {services.map(service => (
-                <article key={service.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={service.id} className="admin-service-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wide text-blue-700">{service.category}</span>
                       <h4 className="mt-1 font-bold text-slate-900">{service.title}</h4>
                     </div>
-                    <div className="flex shrink-0 gap-3 text-xs">
-                      <button type="button" onClick={() => editService(service)} className="font-semibold text-blue-700 hover:underline">Edit</button>
-                      <button type="button" onClick={() => removeService(service)} className="font-semibold text-red-600 hover:underline">Delete</button>
+                    <div className="admin-row-actions flex shrink-0 items-center gap-2">
+                      <button type="button" onClick={() => editService(service)} className="admin-action-button admin-action-button--edit" aria-label={`Edit ${service.title}`} title="Edit service">
+                        <Pencil aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onClick={() => removeService(service)} className="admin-action-button admin-action-button--delete" aria-label={`Delete ${service.title}`} title="Delete service">
+                        <Trash2 aria-hidden="true" />
+                        <span>Delete</span>
+                      </button>
                     </div>
                   </div>
                   <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">{service.description}</p>

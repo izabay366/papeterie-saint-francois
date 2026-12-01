@@ -1,12 +1,25 @@
 ![alt text](image.png)# Saint François Business Group
 
 Official website, service portal, backend API, and database for **Saint François Business Group**, integrating:
+
 1. **Papeterie Saint François Co Ltd** (Stationery, school & office supplies, IT & printers, computer training, photography, and administrative services).
 2. **Joyful Advisor Ltd** (Accounting & finance consultancy, bankable project proposals, project implementation & M&E, and entrepreneurship training).
 3. **Publication**: *"Customer Care to Improve Sales Volume"* by **Munyampundu Vedaste**.
 4. **Backend REST API & Database System**: Node.js/Express server with persistent database storage, customer inquiry tracker, community ideas engine, and Supabase PostgreSQL schema with Row Level Security.
 
 ---
+
+## Improvement Documentation
+
+Practical guides and checklists for improving the website are in [docs/README.md](./docs/README.md):
+
+- [Website assessment](./docs/website-assessment.md)
+- [Launch checklist](./docs/launch-checklist.md)
+- [Content and trust guide](./docs/content-and-trust.md)
+- [SEO and analytics guide](./docs/seo-and-analytics.md)
+- [Quotation and ordering guide](./docs/quotation-and-ordering.md)
+- [Administration and operations guide](./docs/administration-and-operations.md)
+- [30-day implementation plan](./docs/30-day-plan.md)
 
 ## 🚀 Quick Start: Running on Localhost
 
@@ -27,7 +40,7 @@ npm run server
 * **Local Database File**: `server/data/database.json`
 * **Health Check**: `http://127.0.0.1:5000/api/health`
 * The admin catalog manager requires the local backend to be running.
-* Keep this command running in its own terminal while using the admin page; restart it after changing admin credentials in `.env`.
+* Keep this command running in its own terminal while using the admin page; restart it after changing backend environment variables in `.env`.
 
 ### 3. Start the Frontend Application
 In a second terminal window:
@@ -84,8 +97,7 @@ The project includes dual-mode database support:
   * `GET /api/ideas` - List community suggestions & feedback (admin token required)
   * `DELETE /api/ideas/:id` - Delete a community idea (admin token required)
   * `POST /api/ideas` - Submit idea/suggestion
-  * `POST /api/admin/login` - Owner authentication
-  * `GET /api/admin/stats` - Total products, inquiries, and pending actions
+  * `GET /api/admin/stats` - Total products, inquiries, and pending actions (Supabase Auth + verified TOTP required)
 
 ### Mode B: Cloud PostgreSQL Database (Supabase Production Ready)
 * **Schema File**: `supabase/schema.sql`
@@ -109,7 +121,11 @@ The project includes dual-mode database support:
 Access the Owner Management Portal to review inquiries, update order statuses, and evaluate community suggestions:
 * **In Vite App**: Navigate to `http://localhost:3000/admin` (or click "Owner Admin Console" in the footer).
 * **Catalog management**: Use the Products and Services tabs to add, edit, or delete entries. Changes are saved to `server/data/database.json` and appear on the corresponding public pages while the local backend is running.
-* **Sign-in setup**: Add `ADMIN_EMAIL` and a strong private `ADMIN_PASSWORD` to the root `.env` file (copy `.env.example` if you do not have one), then restart `npm run server`. Sign in with those values. There is no default admin password; keep `.env` private.
+* **Create the admin account**: Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local `.env`, then run `npm run provision-admin`. This creates or updates the owner user in Supabase Auth. Remove `ADMIN_PASSWORD` from `.env` after provisioning. `ADMIN_EMAIL` must match the owner account on the Node/Express API server. Disable public sign-ups so only the owner account is provisioned.
+* **Enable two-factor sign-in**: Admins sign in with their Supabase Auth email and password. On first sign-in, the portal displays a QR code to enroll an authenticator app; the app then generates a code for each login. This is free TOTP MFA and does not send SMS.
+* **Frontend environment**: For local development, copy `.env.example` to `.env`, replace `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` with the Project URL and anon/publishable key from Supabase Project Settings → API, then restart Vite. For production, set those `VITE_` variables and `VITE_LOCAL_API_URL` in the frontend host's build environment and rebuild/redeploy. Supabase Edge Function secrets are not injected into Vite builds. The anon key is meant for browser use; never put the service-role key in a `VITE_` variable.
+* **Node/Express server environment**: Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_EMAIL` on the Node host (or in the root `.env` for local development). Supabase Edge Function secrets are not automatically available to `server/server.js`; the Express server must run on a Node.js host.
+* **Protect server secrets**: Keep `SUPABASE_SERVICE_ROLE_KEY` private and remove the old `ADMIN_PASSWORD` from the server environment. Admin API routes reject requests without a valid Supabase user token at MFA assurance level 2 (AAL2).
 * **If sign-in cannot reach the server**: start `npm run server` in a separate terminal and verify `http://127.0.0.1:5000/api/health` opens before trying again.
 
 ---

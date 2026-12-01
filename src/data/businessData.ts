@@ -162,7 +162,7 @@ export const papeterieServices: ServiceItem[] = [
     title: "Computer Training & Digital Literacy",
     category: "it_training",
     description: "Hands-on computer training modules for learners, job seekers, and business employees: Word processing, Excel spreadsheets, PowerPoint presentations, internet research, and email communication.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Digital%20Literacy%20Training%20Classroom.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Digital%20Literacy%20Training%20Classroom%20(1).png",
     deliverables: [
       "Microsoft Office suite mastery (Word, Excel, PowerPoint)",
       "Typing accuracy and internet communications",
@@ -176,7 +176,7 @@ export const papeterieServices: ServiceItem[] = [
     title: "Photographic & Studio Services",
     category: "photography",
     description: "Professional passport and visa photography compliant with international standards, portrait photo printing, framing, and event photo reproduction.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/SF%20Photography%20%26%20Studio%20Services.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Papeterie%20Studio%20Services%20Promotional%20Banner.png",
     deliverables: [
       "Instant passport photos for official applications (Irembo, Passports, Driving Licences)",
       "High-gloss photographic printing (A6 to A3 sizes)",
@@ -190,7 +190,7 @@ export const papeterieServices: ServiceItem[] = [
     title: "E-Government & Administrative Secretariat",
     category: "egov_secretariat",
     description: "Assistance with official online portals and administrative formalities in Rwanda, saving you time and ensuring proper documentation.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Rwanda%20E-Government%20Assistance%20Guide.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/papeteria%20Rwanda%20E-Government%20Assistance%20Guide.png",
     deliverables: [
       "IremboGov services (Birth/Marriage certificates, Driving licence applications, Land services)",
       "Rwanda Revenue Authority (RRA) tax declarations, TIN registrations & motor vehicle queries",
@@ -207,7 +207,7 @@ export const papeterieServices: ServiceItem[] = [
     title: "High-Volume Printing, Copying & Binding",
     category: "print_binding",
     description: "High-speed laser document reproduction, duplex printing, spiral ring binding, thermal book-grade binding, and heavy-gauge laminating.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/High-Volume%20Printing%2C%20Copying%20%26%20Binding.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/papeteria%20High-Volume%20Printing,%20Copying%20&%20Binding.png",
     deliverables: [
       "Black & White and Full-Color digital printing at 1200 DPI",
       "Spiral plastic and Wire-O ring binding with transparent PVC covers",
@@ -224,7 +224,7 @@ export const joyfulServices: ServiceItem[] = [
     title: "Accounting & Finance Consultancy",
     category: "consultancy",
     description: "Accurate financial bookkeeping, periodic accounting reports, tax filing and advisory for startups, growing SMEs, and educational institutions.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Accounting%20%26%20Finance%20Consultancy%20Banner.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Accounting%20&%20Finance%20Consultanc.png",
     deliverables: [
       "Bookkeeping and general ledger setup (QuickBooks, Excel, Cloud Accounting)",
       "Monthly and annual financial statements (Balance Sheet, Income Statement, Cash Flow)",
@@ -238,7 +238,7 @@ export const joyfulServices: ServiceItem[] = [
     title: "Project Proposals & Feasibility Studies",
     category: "proposals",
     description: "Formulation of bankable business plans, grant applications, investment pitches, and socio-economic feasibility reports that win funding.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Project%20Proposals%20%26%20Feasibility%20Studies.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Project%20Proposals%20&%20Feasibility%20Studies%20Banner.png",
     deliverables: [
       "Comprehensive bankable business plans tailored for financial institutions",
       "Donor and NGO grant funding proposals with logical frameworks (LogFrames)",
@@ -252,7 +252,7 @@ export const joyfulServices: ServiceItem[] = [
     title: "Project Implementation & Management",
     category: "management",
     description: "Hands-on operational oversight to turn plans into reality: Monitoring and Evaluation (M&E), milestone tracking, procurement, and risk mitigation.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Project%20Management%20Value%20Deliverables.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Project%20Implementation%20&%20Management%20Infographic.png",
     deliverables: [
       "Project work plans, Gantt charts, and milestones definition",
       "Monitoring & Evaluation (M&E) systems and progress reporting",
@@ -266,7 +266,7 @@ export const joyfulServices: ServiceItem[] = [
     title: "Entrepreneurship Training & Capacity Building",
     category: "training",
     description: "Interactive training programs for youth, women cooperatives, and business owners on business management, customer care, and sustainable growth.",
-    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Entrepreneurship%20Training%20and%20Mentorship%20Workshops.png",
+    imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/Joyful%20Advisor%20Training%20and%20Consulting%20Collage.png",
     deliverables: [
       "SME financial literacy and working capital management",
       "Customer acquisition, sales psychology, and retention techniques",

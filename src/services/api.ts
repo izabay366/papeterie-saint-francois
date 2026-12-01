@@ -29,21 +29,20 @@ export interface IdeaSubmission {
   status?: string;
 }
 
-export interface AdminLoginResponse {
-  success: boolean;
-  token: string;
-  user: { email: string; role: string; name: string };
-}
-
 async function adminRequest<T>(path: string, token: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${LOCAL_API_URL}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      ...options.headers,
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${LOCAL_API_URL}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw localServerUnavailable();
+  }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -96,26 +95,6 @@ export const api = {
     return [...papeterieServices, ...joyfulServices];
   },
 
-  async adminLogin(email: string, password: string): Promise<AdminLoginResponse> {
-    let res: Response;
-    try {
-      res = await fetch(`${LOCAL_API_URL}/admin/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-    } catch {
-      throw localServerUnavailable();
-    }
-    const result = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(result.error || `Sign-in failed (${res.status}).`);
-    return result;
-  },
-
-  async adminLogout(token: string): Promise<void> {
-    return adminRequest<void>('/admin/logout', token, { method: 'POST' });
-  },
-
   async initializeServices(services: ServiceItem[], token: string): Promise<ServiceItem[]> {
     const catalog = await adminRequest<{ services: ServiceItem[] }>('/services/initialize', token, {
       method: 'POST',
@@ -140,6 +119,31 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(product),
     });
+  },
+
+  async uploadProductImage(file: File, token: string): Promise<string> {
+    let res: Response;
+    try {
+      res = await fetch(`${LOCAL_API_URL}/product-images`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': file.type,
+        },
+        body: file,
+      });
+    } catch {
+      throw localServerUnavailable();
+    }
+
+    const result = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(result.error || `Image upload failed (${res.status}).`);
+    if (typeof result.imageUrl !== 'string') {
+      throw new Error('The server did not return the uploaded image URL.');
+    }
+
+    const apiOrigin = new URL(LOCAL_API_URL, window.location.origin).origin;
+    return new URL(result.imageUrl, apiOrigin).toString();
   },
 
   async deleteProduct(id: string, token: string): Promise<void> {
@@ -246,24 +250,13 @@ export const api = {
   },
 
   // 7. Get Dashboard Stats
-  async getAdminStats(): Promise<{ totalProducts: number; totalInquiries: number; newInquiries: number; totalIdeas: number; newIdeas: number }> {
-    try {
-      const res = await fetch(`${LOCAL_API_URL}/admin/stats`);
-      if (res.ok) {
-        return await res.json();
-      }
-    } catch {
-      // Fallback
-    }
-
-    const inquiries = JSON.parse(localStorage.getItem('sf_inquiries') || '[]');
-    const ideas = JSON.parse(localStorage.getItem('sf_ideas') || '[]');
-    return {
-      totalProducts: papeterieProducts.length,
-      totalInquiries: inquiries.length,
-      newInquiries: inquiries.filter((i: any) => i.status === 'new').length,
-      totalIdeas: ideas.length,
-      newIdeas: ideas.filter((i: any) => i.status === 'new').length,
-    };
+  async getAdminStats(token: string): Promise<{ totalProducts: number; totalInquiries: number; newInquiries: number; totalIdeas: number; newIdeas: number }> {
+    return adminRequest<{
+      totalProducts: number;
+      totalInquiries: number;
+      newInquiries: number;
+      totalIdeas: number;
+      newIdeas: number;
+    }>('/admin/stats', token);
   }
 };

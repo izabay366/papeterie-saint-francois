@@ -1,4 +1,4 @@
-export type Language = 'EN' | 'RW';
+export type Language = 'EN' | 'RW' | 'FR';
 
 export interface Translations {
   nav: {
@@ -13,6 +13,7 @@ export interface Translations {
     languageTitle: string;
     english: string;
     kinyarwanda: string;
+    french: string;
     toggleMenu: string;
   };
   whoWeAre: {
@@ -64,12 +65,24 @@ export interface Translations {
     orderBtn: string;
     serviceInquireBtn: string;
     supportedAgencies: string;
+    trainingPartners: string;
     whatIncluded: string;
+    serviceCatalog: Partial<Record<
+      "it_training" | "photography" | "egov_secretariat" | "print_binding",
+      {
+        title: string;
+        description: string;
+        badge: string;
+        deliverables: string[];
+      }
+    >>;
+    productCatalog: Partial<Record<string, { name: string; description: string }>>;
     deskAvailable: string;
     detailsBtn: string;
     noResults: string;
     categoryIt: string;
     unitPrice: string;
+    contactForAvailability: string;
     inStockAtDesk: string;
     orderMessage: string;
     productDetails: string;
@@ -105,6 +118,15 @@ export interface Translations {
     phonePlaceholder: string;
     otherServiceOption: string;
     notesPlaceholder: string;
+    serviceCatalog: Partial<Record<
+      "consultancy" | "proposals" | "management" | "training",
+      {
+        title: string;
+        description: string;
+        badge: string;
+        deliverables: string[];
+      }
+    >>;
   };
   publication: {
     badge: string;
@@ -127,6 +149,7 @@ export interface Translations {
     coverTitle: string;
     coverSubtitle: string;
     targetReadership: string;
+    targetAudience: string[];
   };
   contact: {
     badge: string;
@@ -181,6 +204,8 @@ export interface Translations {
     pubTitle: string;
     backToTop: string;
     allRightsReserved: string;
+    socialTitle: string;
+    socialSubtitle: string;
   };
 }
 
@@ -198,6 +223,7 @@ export const translations: Record<Language, Translations> = {
       languageTitle: "Select language / Hitamo ururimi",
       english: "English (EN)",
       kinyarwanda: "Ikinyarwanda (RW)",
+      french: "Français (FR)",
       toggleMenu: "Toggle navigation menu",
     },
     whoWeAre: {
@@ -214,14 +240,14 @@ export const translations: Record<Language, Translations> = {
       papeterieBullet1: "School & Office materials (Notebooks, files, A4 copy paper, custom stamps)",
       papeterieBullet2: "Informatics (Printers, genuine ink & toner cartridges, computer accessories)",
       papeterieBullet3: "Computer training, photography & E-Government (Irembo, RRA, RDB, RSSB)",
-      joyfulBadge: "Consultancy & Capacity Building",
+      joyfulBadge: "Consultancy,Proposals & Training",
       joyfulTitle: "Joyful Advisor Ltd",
       joyfulDesc: "Strategic corporate and financial consultancy dedicated to unlocking financial clarity, winning project funding, and empowering entrepreneurial success through hands-on coaching.",
       joyfulBullet1: "Accounting & Finance consultancy (RRA compliance, bookkeeping, payroll)",
       joyfulBullet2: "Bankable project proposals & feasibility studies for investors and donors",
       joyfulBullet3: "Project implementation, M&E, and entrepreneurship capacity training",
       papeterieCaption: "Retail & Institutional Supply",
-      joyfulCaption: "Advisory & Capacity Building",
+      joyfulCaption: "Consultancy,Proposals & Training",
       visionTitle: "Our Vision",
       visionDesc: "To Save work",
       missionTitle: "Our Mission",
@@ -235,7 +261,7 @@ export const translations: Record<Language, Translations> = {
     },
     papeterie: {
       badge: "Papeterie Saint François Co Ltd",
-      heroTitle: "Stationery Supplies & Bureau Services",
+      heroTitle: "Stationery Supplies & office Services",
       heroSub: "Quality school & office materials, high-grade printing paper, IT supplies, alongside digital computer training, photographic services, and official administrative secretariat assistance.",
       tabProducts: "Products ",
       tabServices: "Services ",
@@ -248,15 +274,44 @@ export const translations: Record<Language, Translations> = {
       outOfStock: "Out of Stock",
       orderBtn: "Order",
       serviceInquireBtn: "Contact us on WhatsApp",
-      supportedAgencies: "Supported Platforms & Institutions:",
+      supportedAgencies: "Platforms & institutions we assist with:",
+      trainingPartners: "Training partner(s):",
       whatIncluded: "What is included:",
+      serviceCatalog: {
+        it_training: {
+          title: "Computer Training & Digital Literacy",
+          description: "Practical computer training for learners, job seekers, and employees, including office software, internet research, and email communication.",
+          badge: "Practical Training",
+          deliverables: ["Microsoft Office (Word, Excel, PowerPoint)", "Typing accuracy and internet communication", "Digital document management and cloud storage basics", "Certificate of module completion"],
+        },
+        photography: {
+          title: "Photographic & Studio Services",
+          description: "Professional passport and visa photos, portrait printing, framing, and event photo reproduction.",
+          badge: "Instant Service",
+          deliverables: ["Instant passport photos for official applications", "High-gloss photo printing from A6 to A3", "Digital copies via WhatsApp or email", "Document scanning and photo restoration"],
+        },
+        egov_secretariat: {
+          title: "E-Government & Administrative Secretariat",
+          description: "Assistance with official online portals and administrative formalities in Rwanda, saving time and ensuring proper documentation.",
+          badge: "Official Agency Support",
+          deliverables: ["IremboGov services and official applications", "RRA tax declarations and TIN registration", "RDB company registration and trade licences", "RURA authorization documentation", "RSSB pension and Mutuelle de Santé support", "Bank of Kigali Agency payment and slip processing"],
+        },
+        print_binding: {
+          title: "High-Volume Printing, Copying & Binding",
+          description: "High-speed laser document reproduction, duplex printing, spiral and thermal binding, and laminating.",
+          badge: "Express Turnaround",
+          deliverables: ["Black-and-white and full-colour printing at 1200 DPI", "Spiral and Wire-O binding with transparent covers", "Thermal binding for dissertations and reports", "Heavy lamination for diplomas, badges, and certificates"],
+        },
+      },
+      productCatalog: {},
       deskAvailable: "Available ",
       detailsBtn: "Details",
       noResults: "No products found matching your search.",
       categoryIt: "Informatics & IT",
       unitPrice: "Unit Price",
+      contactForAvailability: "Contact for availability",
       inStockAtDesk: "In Stock at Desk",
-      orderMessage: "Hello Papeterie Saint François, I would like to order: {quantity} x \"{productName}\" (Estimated Total: {totalRwf} RWF / ${totalUsd} USD). Please confirm availability and delivery/collection details.",
+      orderMessage: "Hello Papeterie Saint François, I would like to order: {quantity} x \"{productName}\". Please confirm availability, price, and delivery/collection details.",
       productDetails: "Product Specifications & Details",
       selectQuantity: "Select Quantity:",
       calculatedTotal: "Calculated Total:",
@@ -266,7 +321,7 @@ export const translations: Record<Language, Translations> = {
     },
     joyful: {
       badge: "Joyful Advisor Ltd",
-      heroTitle: "Consultancy, Proposals & Training",
+      heroTitle: "Consultancy,Proposals & Training",
       heroSub: "Professional accounting & finance, bankable project formulation, project implementation management, and entrepreneurship training.",
       kinyarwandaMotto: '"Guteza imbere ubucuruzi bwawe no gushyigikira iterambere rirambye."',
       kinyarwandaSub: "Ubufasha bunoze mu ibaruramari, imishinga no guhugura ba rwiyemezamirimo.",
@@ -290,28 +345,35 @@ export const translations: Record<Language, Translations> = {
       phonePlaceholder: "e.g. +250 788 123 456",
       otherServiceOption: "Other Custom Advisory Need",
       notesPlaceholder: "Detail your business type, timeline, or specific challenges...",
+      serviceCatalog: {},
     },
     publication: {
-      badge: "Official Business Publication",
+      badge: "Publication",
       heroTitle: '"Customer Care to Improve Sales Volume"',
-      heroSub: "By Munyampundu Vedaste. Proven principles for turning customer care into sustained commercial growth and customer retention.",
+      heroSub: "By Munyampundu Vedaste.",
       bookSeries: "Business Growth Series",
       authorLabel: "Author",
-      priceLabel: "Standard Price",
-      formatLabel: "Paperback & Digital Copies Available at Saint François Desk",
+      priceLabel: "Price & availability",
+      formatLabel: "Paperback & Digital Copies Available at Saint François ",
       orderBtn: "Order Copy via WhatsApp",
       aboutTitle: "About the Publication",
       aboutP1: "Written from rich firsthand experience in African commercial environments, Customer Care to Improve Sales Volume reveals how practical, deliberate customer service converts one-time buyers into loyal brand advocates.",
-      aboutP2: "Author Munyampundu Vedaste breaks down actionable strategies for retail businesses, educational institutions, service agencies, and growing startups looking to scale their client base.",
-      takeawaysTitle: "Key Practical Takeaways",
+      aboutP2: "Author Munyampundu Vedaste",
+      takeawaysTitle: "Key Takeaways",
       takeaway1: "Understanding the customer buying mindset and modern expectations in retail and services.",
       takeaway2: "Effective communication techniques to de-escalate customer frustration and build long-term trust.",
       takeaway3: "Proven client retention systems that directly multiply repeat purchases and revenue.",
       takeaway4: "Instilling an organizational culture where every frontline staff member acts as a care ambassador.",
-      edition: "Edition 2026",
+      edition: "Edition ",
       coverTitle: "Customer Care",
       coverSubtitle: "To Improve Sales Volume",
-      targetReadership: "Target Readership",
+      targetReadership: "Target Audience",
+      targetAudience: [
+        "Business owners, entrepreneurs, and retail managers",
+        "Sales executives, cashier teams, and customer service staff",
+        "Institutions seeking higher client satisfaction and retention",
+        "Students of business administration and marketing",
+      ],
     },
     contact: {
       badge: "Get in Touch",
@@ -323,15 +385,15 @@ export const translations: Record<Language, Translations> = {
       phoneInputLabel: "Phone / WhatsApp Number *",
       emailLabel: "Official Email:",
       hoursLabel: "Working Hours:",
-      hoursWeek: "Monday – Friday: 8:00 AM – 19:00 PM",
-      hoursSat: "Saturday: 8:30 AM – 18:00 PM",
-      hoursSun: "Sunday: Closed ",
-      whatsAppBtn: "Direct WhatsApp Hotline",
-      formTitle: "Send an Inquiry",
-      formSub: "Fill in the form below and our team will get in touch with you promptly.",
+      hoursWeek: "Monday : Friday: 8:00 AM – 19:00 PM",
+      hoursSat: "Saturday : 8:30 AM – 18:30 PM",
+      hoursSun: "Sunday: Closed But Open For Special Occasions ",
+      whatsAppBtn: "Direct WhatsApp Number for Quick Contact",
+      formTitle: "Send Request",
+      formSub: "Fill in the form below and our team will get in touch with you .",
       deptLabel: "Select Department",
       msgLabel: "Your Message or Order Details *",
-      sendBtn: "Transmit message to Saint François Team",
+      sendBtn: "Send message to Saint François Team",
       successTitle: "Message Delivered!",
       successDesc: "Thank you. We have received your message and our desk team will contact you shortly.",
       nameLabel: "Your Full Name *",
@@ -343,14 +405,14 @@ export const translations: Record<Language, Translations> = {
       deptPapeterieIt: "Papeterie Saint François (IT, Printers, Computer Training, Photography)",
       deptJoyful: "Joyful Advisor (Accounting, Proposals, Implementation, Training)",
       deptPublication: "Publication Order (Customer Care to Improve Sales Volume)",
-      deptGeneral: "General Group Inquiries",
+      deptGeneral: "General  Requests",
     },
     footer: {
       papSchool: "School Materials & Notebooks",
       papOffice: "Office Supplies & A4 Copy Paper",
       papIt: "Printers, Toners & Computer Accessories",
       papTraining: "Computer Training & Photography",
-      papEgov: "E-Government (Irembo, RRA, RDB, RSSB)",
+      papEgov: "E-Government (Irembo, RRA, RDB, RSSB, RURA)",
       joyfulAccounting: "Accounting & Finance Consultancy",
       joyfulProposals: "Bankable Project Proposals & Grants",
       joyfulManagement: "Project Implementation & Management",
@@ -366,6 +428,8 @@ export const translations: Record<Language, Translations> = {
       pubTitle: "Publication & Desk",
       backToTop: "Back to Top",
       allRightsReserved: "All rights reserved.",
+      socialTitle: "Follow & Connect",
+      socialSubtitle: "Stay connected with Saint François Business Group",
     },
   },
   RW: {
@@ -381,6 +445,7 @@ export const translations: Record<Language, Translations> = {
       languageTitle: "Hitamo ururimi / Select language",
       english: "Icyongereza (EN)",
       kinyarwanda: "Ikinyarwanda (RW)",
+      french: "Igifaransa (FR)",
       toggleMenu: "Fungura cyangwa ufunge urutonde rw'ibice",
     },
     whoWeAre: {
@@ -406,9 +471,9 @@ export const translations: Record<Language, Translations> = {
       papeterieCaption: "Ubucuruzi & Ibikoresho by'Ibigo",
       joyfulCaption: "Ubujyanama & Amahugurwa",
       visionTitle: "Icyerekezo Cyacu",
-      visionDesc: "Kuba ihuriro ry'indashyikirwa mu Rwanda ryunga uburezi bufatika, ibikoresho by'ingenzi by'ubucuruzi n'ubujyanama bw'umwuga buhindura ubuzima.",
+      visionDesc: "Kuzigama akazi.",
       missionTitle: "Ubutumwa Bwacu",
-      missionDesc: "Guha amashuri, abanyeshuri n'amasosiyete ibikoresho byo ku rwego rwo hejuru mu gihe dufungura amarembo y'iterambere binyuze mu icungamutungo, imishinga no guhugura ba rwiyemezamirimo.",
+      missionDesc: "Ibicuruzwa na serivisi bifite ireme ryiza, ku giciro cyiza kandi bifite agaciro gakwiye ku mafaranga.",
       valuesTitle: "Indangagaciro Zacu",
       valuesDesc: "Ubunyangamugayo, kubika amabanga y'umukiriya, ubunyamwuga, kwihutisha serivisi, no gushyigikira iterambere ry'ubukungu bw'u Rwanda.",
       pubBadge: "Igitabo cy'Umwihariko",
@@ -432,14 +497,55 @@ export const translations: Record<Language, Translations> = {
       orderBtn: "Tumiza / Baza",
       serviceInquireBtn: "Baza kuri WhatsApp",
       supportedAgencies: "Ibigo na Porogaramu Dufashamo:",
+      trainingPartners: "Abafatanyabikorwa mu mahugurwa:",
       whatIncluded: "Ibikubiye muri serivisi:",
+      serviceCatalog: {
+        it_training: {
+          title: "Amahugurwa ya Mudasobwa n'Ubumenyi bwa Digital",
+          description: "Amahugurwa ya mudasobwa ku banyeshuri, abakoresha, n'abakozi, harimo porogaramu za burea, ubushakashatsi ku murongo na imeyili.",
+          badge: "Amahugurwa ngiro",
+          deliverables: ["Microsoft Office (Word, Excel, PowerPoint)", "Kwandika neza no kuvugana kuri interineti", "Gucunga inyandiko za dijitali n'ububiko bwo kuri murandasi", "Icyemezo cyo kurangiza amahugurwa"],
+        },
+        photography: {
+          title: "Serivisi zo Gufotora no Gukora Amafoto",
+          description: "Amafoto y'umwihariko ku passports na visa, gushyira mu mpapuro, gufotora ibiterane no gusubiramo amafoto.",
+          badge: "Serivisi y'Igihe Cya Vuba",
+          deliverables: ["Amafoto ya pasiporo ku bikorwa byemewe", "Gucapa amafoto kuva A6 kugeza A3", "Amafoto ya dijitali kuri WhatsApp cyangwa imeyili", "Gusikana inyandiko no gusana amafoto"],
+        },
+        egov_secretariat: {
+          title: "Serivisi za Leta n'Ubunyamabanga",
+          description: "Gufasha abakiriya gukoresha urubuga rwa Leta no kurangiza ibyangombwa mu Rwanda mu buryo bwihuse kandi bunize.",
+          badge: "Ubufasha bwa serivisi za Leta",
+          deliverables: ["Serivisi za Irembo n'ubusabe bw'ibyangombwa", "Imenyekanisha ry'imisoro n'iyandikwa rya TIN muri RRA", "Kwiyandikisha kw'ibigo n'impushya z'ubucuruzi muri RDB", "Inyandiko z'impushya za RURA", "Ubufasha bwa RSSB na Mutuelle de Santé", "Kwishyura no gutunganya inyemezabwishyu za Bank of Kigali"],
+        },
+        print_binding: {
+          title: "Gucapa, Gukoporora no Gusohora Inyandiko",
+          description: "Gucapa laser byihuse, gucapa impande zombi, gusohora spiral na thermal, no gushyira laminate.",
+          badge: "Gutangwa byihuse",
+          deliverables: ["Gucapa umweru-n'imukara n'amabara kuri 1200 DPI", "Gusohora spiral na Wire-O hamwe na PVC", "Gusohora thermal ku ngingo n'imishinga", "Laminate ikomeye ku diplomas, badges na certificates"],
+        },
+      },
+      productCatalog: {
+        "sch-1": { name: "Amakaye y'Imyitozo n'Amakaye Agororotse", description: "Amakaye y'imirongo, kare n'ibishushanyo by'impapuro 96 cyangwa 192, agenewe amashuri abanza, ayisumbuye na kaminuza." },
+        "sch-2": { name: "Ibikoresho by'Ubumenyi bw'Imibare n'Imirongo Ipima", description: "Ibikoresho byuzuye birimo protractor, amakaramu yo gushushanya, compass, divider n'imirongo ipima ya cm 30." },
+        "sch-3": { name: "Amakaramu n'Amakaramu y'Amabara", description: "Amakaramu y'ubururu, umukara n'umutuku yandika neza, hamwe n'amakaramu y'amabara y'udupaki twa 12 cyangwa 24 n'ibikoresho byo kuyatyaza." },
+        "sch-4": { name: "Inkeri z'Ishuri Zitagira Umukungugu", description: "Inkeri z'umweru n'iz'amabara zo ku kibaho, zidafite uburozi kandi zikoreshwa mu mashuri no mu bigo by'amahugurwa." },
+        "off-1": { name: "Impapuro zo Gucapisha A4 z'Ubwiza bwo Hejuru (80 GSM)", description: "Impapuro za A4 zera kandi zitazana ikibazo mu mashini, amapaki y'impapuro 500 yo gucapisha cyane no gukora inyandiko zemewe." },
+        "off-2": { name: "Amadosiye Akomeye yo Kubikamo Inyandiko", description: "Amadosiye akomeye afite ubugari bwa mm 75 n'ibyuma birinda impande, akoreshwa mu bubiko bw'ibigo no mu nyandiko z'ibaruramari." },
+        "off-3": { name: "Kashe za Rubber n'Inkeri zo Gushyiraho", description: "Kashe za Trodat Printy zishyiraho inkeri, zikozweho izina ry'ikigo, nimero ya TIN n'ikirango cyacyo." },
+        "off-4": { name: "Imashini Zifunga Impapuro, Staples na Tape", description: "Imashini zo mu biro zifunga impapuro 20 kugeza 100, staples No. 10 cyangwa 24/6 na tape zifatanya zikomeye." },
+        "it-1": { name: "Imashini zo Gucapa Laser na Inkjet", description: "Imashini zihuta zo gucapa amabara n'umukara n'umweru, gukoporora, gusikana no gukoresha Wi-Fi za HP, Canon na Epson." },
+        "it-2": { name: "Inkeri za HP, Canon na Epson n'Ibikoresho bya Toner", description: "Inkeri z'umwimerere z'umukara n'amabara n'ibikoresho bya toner bya laser, bitanga icapiro risobanutse kandi bimara igihe." },
+        "it-3": { name: "Ibikoresho bya Mudasobwa (Mouse, Keyboard na USB)", description: "Mouse za USB, keyboards, flash drives za Kingston cyangwa SanDisk (32GB, 64GB na 128GB) n'insinga zongerera umuriro." },
+      },
       deskAvailable: "Biboneka ku biro bya Saint François",
       detailsBtn: "Ibisobanuro",
       noResults: "Nta bicuruzwa bihuye n'ibyo washakishije bibonetse.",
       categoryIt: "Ikoranabuhanga na Mudasobwa",
       unitPrice: "Igiciro kuri kimwe",
+      contactForAvailability: "Twandikire tumenyeshe uboneka",
       inStockAtDesk: "Bihari ku Biro",
-      orderMessage: "Muraho Papeterie Saint François, ndifuza gutumiza: {quantity} x \"{productName}\" (Yose hamwe: {totalRwf} RWF). Nyamuneka mumbwire uko nayabona.",
+      orderMessage: "Muraho Papeterie Saint François, ndifuza gutumiza: {quantity} x \"{productName}\". Nyamuneka mumenye uboneka, igiciro n'uburyo bwo kunyikiriza cyangwa kujyayo.",
       productDetails: "Ibisobanuro by'Ibicuruzwa",
       selectQuantity: "Hitamo Umubare:",
       calculatedTotal: "Igiciro Cyose Hamwe:",
@@ -473,6 +579,32 @@ export const translations: Record<Language, Translations> = {
       phonePlaceholder: "Urugero: +250 788 123 456",
       otherServiceOption: "Ikindi Cyifuzo cy'Ubujyanama",
       notesPlaceholder: "Sobanura ubwoko bw'ubucuruzi, igihe cyangwa imbogamizi ufite...",
+      serviceCatalog: {
+        consultancy: {
+          title: "Ubujyanama mu Ibaruramari n'Imari",
+          description: "Gucunga neza ibitabo by'ibaruramari, gutegura raporo z'imari, gutanga imisoro no gutanga inama ku bigo bishya, ibigo bito n'ibigo by'amashuri.",
+          badge: "Ubujyanama bwemewe",
+          deliverables: ["Gutangiza ibitabo by'ibaruramari (QuickBooks, Excel, Cloud Accounting)", "Raporo z'imari za buri kwezi na buri mwaka", "Inama ku misoro, VAT no kubahiriza amabwiriza ya RRA", "Gucunga imishahara no gutanga imisanzu ya RSSB"],
+        },
+        proposals: {
+          title: "Imishinga Ishobora Kubona Inkunga n'Inyigo z'Ubushobozi",
+          description: "Gutegura imigambi y'ubucuruzi, gusaba inkunga, kwerekana imishinga ku bashoramari no gukora inyigo zigaragaza ubushobozi bwo kubona inkunga.",
+          badge: "Yiteguye Gushaka Inkunga",
+          deliverables: ["Imigambi y'ubucuruzi yuzuye ijyanye n'ibigo by'imari", "Imishinga isaba inkunga y'abaterankunga n'imiryango itegamiye kuri Leta", "Iteganyamari, isesengura ry'inyungu n'igihombo, na ROI", "Incamake n'inyandiko zo kwerekana umushinga"],
+        },
+        management: {
+          title: "Gushyira mu Bikorwa no Gucunga Imishinga",
+          description: "Gukurikirana ibikorwa kugira ngo imigambi ibe impamo: gusuzuma no kugenzura, gukurikirana ibyiciro, amasoko no kugabanya ibyago.",
+          badge: "Gushyira mu Bikorwa Neza",
+          deliverables: ["Gahunda y'akazi, Gantt chart n'ibipimo by'ibikorwa", "Uburyo bwo gukurikirana no gusuzuma (M&E) n'uko imirimo igenda", "Gukurikirana ingengo y'imari no gusesengura itandukaniro", "Gukurikirana amasoko no kugenzura abatanga ibicuruzwa"],
+        },
+        training: {
+          title: "Amahugurwa yo Kwihangira Imirimo no Kongera Ubushobozi",
+          description: "Amahugurwa y'urubyiruko, amakoperative y'abagore na ba rwiyemezamirimo ku micungire y'ubucuruzi, kwakira abakiriya no gukura kurambye.",
+          badge: "Amahugurwa Asabana",
+          deliverables: ["Ubumenyi bw'imari ku bigo bito no gucunga igishoro", "Kubona abakiriya, ubucuruzi no kubagumana", "Amahugurwa y'urubyiruko n'amakoperative y'abagore", "Gukurikirana abahuguwe no kubafasha gushyira mu bikorwa imigambi"],
+        },
+      },
     },
     publication: {
       badge: "Igitabo cy'Ubucuruzi cy'Umwimerere",
@@ -480,7 +612,7 @@ export const translations: Record<Language, Translations> = {
       heroSub: "Cyanditswe na Munyampundu Vedaste. Amabanga n'amahame yo guhindura uburyo wakira abakiriya isoko y'iterambere n'ubwiyongere bw'abakiriya bahoraho.",
       bookSeries: "Urutonde rw'Ibitabo by'Iterambere ry'Ubucuruzi",
       authorLabel: "Umwanditsi",
-      priceLabel: "Igiciro cy'Igitabo",
+      priceLabel: "Kubaza igiciro n'uko igitabo kiboneka",
       formatLabel: "Igitabo Gicapye n'Ibikoresho by'Ikoranabuhanga Biboneka ku Biro bya Saint François",
       orderBtn: "Tumiza Igitabo kuri WhatsApp",
       aboutTitle: "Ibyerekeye Iki Gitabo",
@@ -495,6 +627,12 @@ export const translations: Record<Language, Translations> = {
       coverTitle: "Kwakira Neza Abakiriya",
       coverSubtitle: "Hagamijwe Kongera Ubwinshi bw'Ibicuruzwa",
       targetReadership: "Abagenewe Iki Gitabo",
+      targetAudience: [
+        "Ba nyir'ubucuruzi, ba rwiyemezamirimo n'abayobozi b'amaduka",
+        "Abashinzwe kugurisha, abakora kuri caisse n'abakozi bashinzwe kwakira abakiriya",
+        "Ibigo byifuza kongera kunyurwa n'abakiriya no kubagumana",
+        "Abanyeshuri biga imicungire y'ubucuruzi n'iyamamazabikorwa",
+      ],
     },
     contact: {
       badge: "Tuvugishe",
@@ -549,6 +687,283 @@ export const translations: Record<Language, Translations> = {
       pubTitle: "Ibitabo & Ibiro",
       backToTop: "Kuzamuka Hejuru",
       allRightsReserved: "Uburenganzira bwose buraboshywe.",
+      socialTitle: "Dukurikire kandi Tuvugane",
+      socialSubtitle: "Komeza kuvugana na Saint François Business Group",
     },
   },
+  FR: {
+    nav: {
+      ...({} as Translations["nav"]),
+      whoWeAre: "Qui sommes-nous",
+      papeterie: "Papeterie Saint François",
+      joyful: "Joyful Advisor",
+      publication: "Publication",
+      contactUs: "Nous contacter",
+      chatWhatsApp: "WhatsApp",
+      groupLabel: "GROUPE D'AFFAIRES",
+      languageTitle: "Choisir la langue",
+      english: "English (EN)",
+      kinyarwanda: "Ikinyarwanda (RW)",
+      french: "Français (FR)",
+      toggleMenu: "Afficher ou masquer le menu",
+    },
+    whoWeAre: {
+      ...({} as Translations["whoWeAre"]),
+      badge: "Groupe d'affaires Saint François",
+      heroHeadline: "Renforcer les entreprises. Soutenir l'éducation. Créer des opportunités.",
+      heroSub: "Un groupe d'affaires rwandais dynamique réunissant deux filiales spécialisées: une papeterie, des fournitures de bureau et des services de secrétariat de qualité, ainsi que du conseil aux entreprises et de la formation.",
+      explorePapeterie: "Découvrir la Papeterie",
+      exploreJoyful: "Découvrir Joyful Advisor",
+      twoCompaniesTitle: "Nos deux sociétés spécialisées",
+      twoCompaniesSub: "Nos sociétés accompagnent les apprenants, les établissements scolaires, les startups et les entreprises en croissance partout au Rwanda.",
+      papeterieBadge: "Fournitures et services de bureau",
+      papeterieTitle: "Papeterie Saint François Co Ltd",
+      papeterieDesc: "Votre centre complet de papeterie, de fournitures de bureau et de services administratifs. Nous approvisionnons les écoles et les entreprises et proposons aussi la photographie, la formation informatique et l'assistance aux services officiels en ligne.",
+      joyfulBadge: "Conseil, projets et formation",
+      joyfulTitle: "Joyful Advisor Ltd",
+      joyfulDesc: "Conseil stratégique en gestion d'entreprise et en finance pour améliorer la clarté financière, mobiliser des financements de projets et renforcer la réussite entrepreneuriale grâce à un accompagnement pratique.",
+      papeterieBullet1: "Fournitures scolaires et de bureau (cahiers, classeurs, papier A4 et tampons personnalisés)",
+      papeterieBullet2: "Informatique (imprimantes, encres et toners authentiques, accessoires informatiques)",
+      papeterieBullet3: "Formation informatique, photographie et services e-gouvernementaux (Irembo, RRA, RDB, RSSB)",
+      joyfulBullet1: "Conseil en comptabilité et finance (conformité RRA, tenue de comptes, paie)",
+      joyfulBullet2: "Propositions de projets finançables et études de faisabilité pour investisseurs et bailleurs",
+      joyfulBullet3: "Mise en œuvre de projets, suivi-évaluation et renforcement des capacités entrepreneuriales",
+      papeterieCaption: "Fournitures pour particuliers et institutions",
+      joyfulCaption: "Conseil, projets et formation",
+      visionTitle: "Notre vision",
+      visionDesc: "Économiser le travail.",
+      missionTitle: "Notre mission",
+      missionDesc: "Des produits et services de la meilleure qualité, au meilleur prix et avec un bon rapport qualité-prix.",
+      valuesTitle: "Nos valeurs",
+      valuesDesc: "Intégrité, confidentialité des clients, excellence pratique, rapidité de service et engagement profond en faveur du développement socio-économique du Rwanda.",
+      pubBadge: "Publication",
+      pubTitle: "Customer Care to Improve Sales Volume",
+      pubDesc: "Un guide pratique pour améliorer le service client et développer durablement le volume des ventes.",
+      pubBtn: "Découvrir le livre",
+    },
+    papeterie: {
+      ...({} as Translations["papeterie"]),
+      badge: "Papeterie Saint François",
+      heroTitle: "Fournitures scolaires et de bureau",
+      heroSub: "Des fournitures fiables pour les écoles, les bureaux et les particuliers.",
+      tabProducts: "Produits",
+      tabServices: "Services",
+      catAll: "Toutes les catégories",
+      catSchool: "Fournitures scolaires",
+      catOffice: "Matériel de bureau",
+      catIt: "Informatique",
+      searchPlaceholder: "Rechercher cahiers, papier A4, cartouches...",
+      inStock: "Disponible",
+      outOfStock: "Indisponible",
+      orderBtn: "Commander",
+      serviceInquireBtn: "Nous contacter sur WhatsApp",
+      supportedAgencies: "Plateformes et institutions accompagnées:",
+      trainingPartners: "Partenaire(s) de formation :",
+      whatIncluded: "Ce qui est inclus:",
+      serviceCatalog: {
+        it_training: {
+          title: "Formation informatique et maîtrise du numérique",
+          description: "Formation pratique destinée aux apprenants, demandeurs d'emploi et employés, couvrant les logiciels bureautiques, internet et les e-mails.",
+          badge: "Formation pratique",
+          deliverables: ["Microsoft Office (Word, Excel, PowerPoint)", "Frappes au clavier et communications internet", "Gestion numérique des documents et stockage en ligne", "Attestation de fin de module"],
+        },
+        photography: {
+          title: "Services photographiques et studio",
+          description: "Photos professionnelles pour passeports et visas, impression de portraits, encadrements et reproduction de photos d'événements.",
+          badge: "Service instantané",
+          deliverables: ["Photos de passeport pour les demandes officielles", "Impression photo brillante du format A6 au A3", "Copies numériques par WhatsApp ou e-mail", "Numérisation de documents et restauration de photos"],
+        },
+        egov_secretariat: {
+          title: "Services e-gouvernementaux et secrétariat administratif",
+          description: "Accompagnement pour les portails officiels et les formalités administratives au Rwanda, afin de gagner du temps et assurer des dossiers conformes.",
+          badge: "Soutien des agences officielles",
+          deliverables: ["Services IremboGov et demandes officielles", "Déclarations fiscales RRA et enregistrement TIN", "Création d'entreprise et licences RDB", "Documents d'autorisation RURA", "Soutien RSSB pour la pension et Mutuelle de Santé", "Paiements et traitements des bordereaux Bank of Kigali"],
+        },
+        print_binding: {
+          title: "Impression, photocopie et reliure en grand volume",
+          description: "Reproduction laser rapide, impression recto-verso, reliure spirale ou thermique et plastification.",
+          badge: "Délai express",
+          deliverables: ["Impression noir-blanc et couleur à 1200 DPI", "Reliure spirale et Wire-O avec couvertures transparentes", "Reliure thermique pour mémoires et rapports", "Plastification pour diplômes, badges et certificats"],
+        },
+      },
+      productCatalog: {
+        "sch-1": { name: "Cahiers d'exercices et cahiers lignés", description: "Cahiers à lignes, quadrillés ou à graphiques de 96 ou 192 pages, adaptés aux élèves du primaire, du secondaire et aux étudiants." },
+        "sch-2": { name: "Instruments de géométrie et règles de précision", description: "Étuis de géométrie complets comprenant rapporteur, équerres, compas, séparateur et règles de 30 cm." },
+        "sch-3": { name: "Stylos à bille et crayons de couleur", description: "Stylos bleus, noirs et rouges à écriture fluide, ainsi que des crayons de couleur en boîtes de 12 ou 24 avec taille-crayons." },
+        "sch-4": { name: "Craies scolaires blanches et colorées sans poussière", description: "Craies non toxiques pour tableaux, adaptées aux écoles et aux centres de formation." },
+        "off-1": { name: "Papier multifonction A4 premium (80 g/m²)", description: "Rames de 500 feuilles A4 très blanches, conçues pour limiter les bourrages et adaptées aux impressions de bureau et aux documents officiels." },
+        "off-2": { name: "Classeurs à levier et dossiers renforcés", description: "Classeurs robustes à dos de 75 mm avec renforts métalliques, adaptés aux archives d'entreprise et aux dossiers comptables." },
+        "off-3": { name: "Tampons en caoutchouc personnalisés et encreurs", description: "Tampons encreurs Trodat Printy personnalisés avec le nom de votre entreprise, son numéro TIN et son logo." },
+        "off-4": { name: "Agrafeuses de bureau, agrafes et ruban d'emballage", description: "Agrafeuses de bureau pour 20 à 100 feuilles, agrafes standard n° 10 ou 24/6 et rubans adhésifs résistants." },
+        "it-1": { name: "Imprimantes multifonctions laser et jet d'encre", description: "Imprimantes multifonctions rapides couleur et monochrome (impression, copie, numérisation et Wi-Fi) HP, Canon et Epson." },
+        "it-2": { name: "Encres HP, Canon et Epson et cartouches toner", description: "Encres authentiques haute capacité et cartouches toner laser noires et couleur pour des impressions nettes." },
+        "it-3": { name: "Accessoires informatiques (souris, claviers, clés USB)", description: "Souris USB ergonomiques, claviers, clés Kingston ou SanDisk (32, 64 et 128 Go) et rallonges." },
+      },
+      deskAvailable: "Disponible au comptoir",
+      detailsBtn: "Détails",
+      noResults: "Aucun produit ne correspond à votre recherche.",
+      categoryIt: "Informatique et imprimantes",
+      unitPrice: "Prix unitaire",
+      contactForAvailability: "Contactez-nous pour disponibilité",
+      inStockAtDesk: "Disponible au comptoir",
+      orderMessage: "Bonjour Papeterie Saint François, je souhaite commander: {quantity} x \"{productName}\". Veuillez confirmer la disponibilité, le prix et les modalités de livraison ou de retrait.",
+      productDetails: "Caractéristiques du produit",
+      selectQuantity: "Choisir la quantité:",
+      calculatedTotal: "Total calculé:",
+      authenticGuarantee: "Produits authentiques et de haute qualité garantis.",
+      closeBtn: "Fermer",
+      orderOnWhatsApp: "Commander sur WhatsApp",
+    },
+    joyful: {
+      ...({} as Translations["joyful"]),
+      badge: "Joyful Advisor Ltd",
+      heroTitle: "Conseil, projets et formation",
+      heroSub: "Conseil professionnel en comptabilité, finance, formulation de projets et entrepreneuriat.",
+      kinyarwandaMotto: '"Développer votre entreprise et soutenir un progrès durable."',
+      kinyarwandaSub: "Des conseils professionnels en comptabilité, projets et entrepreneuriat.",
+      pillarsTitle: "Nos quatre domaines professionnels",
+      pillarsSub: "Des méthodes éprouvées pour rendre votre organisation prête pour les audits, les investissements et les opérations.",
+      keyDeliverables: "Livrables principaux:",
+      inquireBtn: "Nous contacter sur WhatsApp",
+      formBadge: "Demande de conseil directe",
+      formTitle: "Planifier une consultation avec Joyful Advisor",
+      formSub: "Parlez-nous de votre organisation, de votre projet ou de vos besoins en formation.",
+      nameLabel: "Votre nom complet *",
+      phoneLabel: "Téléphone / WhatsApp *",
+      serviceLabel: "Sélectionner le service",
+      notesLabel: "Décrire brièvement vos besoins",
+      submitBtn: "Envoyer la demande à Joyful Advisor",
+      successTitle: "Demande reçue!",
+      successDesc: "Merci. Notre équipe Joyful Advisor a reçu votre demande et vous contactera prochainement.",
+      engagement: "Accompagnement personnalisé",
+      anotherMessage: "Envoyer un autre message",
+      namePlaceholder: "ex. Jean-Baptiste Habimana",
+      phonePlaceholder: "ex. +250 788 123 456",
+      otherServiceOption: "Autre besoin de conseil",
+      notesPlaceholder: "Précisez votre activité, vos délais ou vos besoins spécifiques...",
+      serviceCatalog: {
+        consultancy: {
+          title: "Conseil en comptabilité et finance",
+          description: "Tenue rigoureuse des comptes, rapports financiers périodiques, déclarations fiscales et conseils pour les startups, PME et établissements scolaires.",
+          badge: "Conseil certifié",
+          deliverables: ["Mise en place de la comptabilité générale (QuickBooks, Excel, comptabilité en ligne)", "États financiers mensuels et annuels", "Conseil fiscal, déclarations de TVA et conformité RRA", "Gestion de la paie et déclarations des cotisations RSSB"],
+        },
+        proposals: {
+          title: "Propositions de projets et études de faisabilité",
+          description: "Élaboration de plans d'affaires finançables, demandes de subvention, présentations aux investisseurs et études de faisabilité socio-économique.",
+          badge: "Prêt pour la recherche de financement",
+          deliverables: ["Plans d'affaires adaptés aux institutions financières", "Demandes de subvention pour les bailleurs et ONG avec cadres logiques", "Prévisions financières, seuil de rentabilité et indicateurs de rendement", "Résumé exécutif et présentation du projet"],
+        },
+        management: {
+          title: "Mise en œuvre et gestion de projets",
+          description: "Suivi opérationnel pour concrétiser les plans: suivi-évaluation, étapes clés, achats et réduction des risques.",
+          badge: "Excellence d'exécution",
+          deliverables: ["Plans de travail, diagrammes de Gantt et définition des étapes", "Systèmes de suivi-évaluation et rapports d'avancement", "Suivi budgétaire et analyse des écarts", "Supervision des achats et vérification des fournisseurs"],
+        },
+        training: {
+          title: "Formation à l'entrepreneuriat et renforcement des capacités",
+          description: "Formations interactives destinées aux jeunes, coopératives de femmes et entrepreneurs sur la gestion, le service client et la croissance durable.",
+          badge: "Ateliers interactifs",
+          deliverables: ["Culture financière des PME et gestion du fonds de roulement", "Acquisition de clients, techniques de vente et fidélisation", "Ateliers pour les jeunes et les coopératives entrepreneuriales de femmes", "Mentorat après la formation et suivi des plans d'action"],
+        },
+      },
+    },
+    publication: {
+      ...({} as Translations["publication"]),
+      badge: "Publication",
+      heroTitle: "\"Customer Care to Improve Sales Volume\"",
+      heroSub: "Par Munyampundu Vedaste.",
+      bookSeries: "Série Développement des affaires",
+      authorLabel: "Auteur",
+      priceLabel: "Prix et disponibilité",
+      formatLabel: "Copies imprimées et numériques disponibles chez Saint François",
+      orderBtn: "Commander une copie sur WhatsApp",
+      aboutTitle: "À propos de la publication",
+      aboutP1: "Issu d'une riche expérience pratique dans les environnements commerciaux africains, cet ouvrage explique comment un service client délibéré transforme les acheteurs ponctuels en clients fidèles.",
+      aboutP2: "Le livre propose des méthodes simples et applicables pour renforcer la relation client, développer les ventes et améliorer la qualité du service.",
+      takeawaysTitle: "Les principaux enseignements",
+      takeaway1: "Comprendre les besoins réels des clients.",
+      takeaway2: "Créer des expériences positives et constantes.",
+      takeaway3: "Renforcer la fidélité et la confiance.",
+      takeaway4: "Augmenter les ventes grâce à un service efficace.",
+      edition: "Édition Saint François",
+      coverTitle: "Soin aux clients",
+      coverSubtitle: "Pour accroître le volume des ventes",
+      targetReadership: "Public visé",
+      targetAudience: [
+        "Propriétaires d'entreprises, entrepreneurs et responsables de magasins",
+        "Commerciaux, caissiers et personnel du service client",
+        "Institutions souhaitant améliorer la satisfaction et la fidélisation de leurs clients",
+        "Étudiants en gestion des entreprises et en marketing",
+      ],
+    },
+    contact: {
+      ...({} as Translations["contact"]),
+      badge: "Contact",
+      heroTitle: "Nous contacter",
+      heroSub: "Nous sommes disponibles pour répondre à vos questions et demandes.",
+      deskTitle: "Nos coordonnées",
+      addressLabel: "Adresse",
+      phoneLabel: "Téléphone",
+      phoneInputLabel: "Téléphone",
+      emailLabel: "Email",
+      hoursLabel: "Horaires",
+      hoursWeek: "Lundi - Vendredi: 8h00 - 18h00",
+      hoursSat: "Samedi: 8h00 - 17h00",
+      hoursSun: "Dimanche: Fermé",
+      whatsAppBtn: "Discuter sur WhatsApp",
+      formTitle: "Envoyer un message",
+      formSub: "Remplissez ce formulaire et notre équipe vous répondra rapidement.",
+      deptLabel: "Choisir un département",
+      msgLabel: "Votre message",
+      sendBtn: "Envoyer",
+      successTitle: "Message envoyé!",
+      successDesc: "Merci. Notre équipe a reçu votre message.",
+      nameLabel: "Nom complet",
+      namePlaceholder: "ex. Eric Nshimiyimana",
+      phonePlaceholder: "ex. +250 788 000 000",
+      messagePlaceholder: "Comment pouvons-nous vous aider?",
+      sendAnotherBtn: "Envoyer un autre message",
+      deptPapeterieSupplies: "Papeterie - Fournitures scolaires et de bureau",
+      deptPapeterieIt: "Papeterie - Informatique et services",
+      deptJoyful: "Joyful Advisor - Comptabilité et projets",
+      deptPublication: "Publication",
+      deptGeneral: "Demande générale",
+    },
+    footer: {
+      ...({} as Translations["footer"]),
+      papSchool: "Fournitures scolaires",
+      papOffice: "Fournitures de bureau",
+      papIt: "Imprimantes et informatique",
+      papTraining: "Formation informatique",
+      papEgov: "Services e-gouvernement",
+      joyfulAccounting: "Conseil comptable",
+      joyfulProposals: "Projets de financement",
+      joyfulManagement: "Gestion de projets",
+      joyfulTraining: "Formation entrepreneuriale",
+      publicationBy: "Publication de M. Vedaste",
+      contactLocation: "Adresse et contact",
+      whatsapp: "WhatsApp",
+      copyright: "© {year} Groupe d'affaires Saint François. Tous droits réservés.",
+      contactHelpdesk: "Nous contacter",
+      adminConsole: "Console administrateur",
+      papTitle: "Papeterie Saint François",
+      joyfulTitle: "Joyful Advisor Ltd",
+      pubTitle: "Publication",
+      backToTop: "Retour en haut",
+      allRightsReserved: "Tous droits réservés.",
+      socialTitle: "Suivez-nous",
+      socialSubtitle: "Restez en contact avec Saint François Business Group",
+    },
+  },
+};
+
+translations.FR = {
+  nav: { ...translations.RW.nav, ...translations.FR.nav },
+  whoWeAre: { ...translations.RW.whoWeAre, ...translations.FR.whoWeAre },
+  papeterie: { ...translations.RW.papeterie, ...translations.FR.papeterie },
+  joyful: { ...translations.RW.joyful, ...translations.FR.joyful },
+  publication: { ...translations.RW.publication, ...translations.FR.publication },
+  contact: { ...translations.RW.contact, ...translations.FR.contact },
+  footer: { ...translations.RW.footer, ...translations.FR.footer },
 };

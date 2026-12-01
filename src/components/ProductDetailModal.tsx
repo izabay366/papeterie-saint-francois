@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { ProductItem } from "@/types";
-import { formatPrice } from "@/lib/utils";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -15,15 +14,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
 
   if (!product) return null;
 
-  const totalPriceRwf = product.priceRwf * quantity;
-  const totalPriceUsd = product.priceUsd * quantity;
+  const localizedProduct = t.papeterie.productCatalog[product.id] || product;
 
   const handleOrderWhatsApp = () => {
     const msg = t.papeterie.orderMessage
       .replace("{quantity}", String(quantity))
-      .replace("{productName}", product.name)
-      .replace("{totalRwf}", totalPriceRwf.toLocaleString())
-      .replace("{totalUsd}", totalPriceUsd.toFixed(2));
+      .replace("{productName}", localizedProduct.name);
 
     window.open(getWhatsAppUrl(msg), "_blank");
   };
@@ -45,7 +41,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                 : t.papeterie.categoryIt}
             </span>
             <h3 className="font-serif font-bold text-xl text-white mt-1">
-              {product.name}
+              {localizedProduct.name}
             </h3>
           </div>
           <button
@@ -64,7 +60,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
             <div className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
               <img
                 src={product.imageUrl}
-                alt={product.name}
+                alt={localizedProduct.name}
                 className="h-full w-full object-contain p-3"
               />
             </div>
@@ -73,13 +69,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
           {/* Price & Stock Header */}
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
-              <span className="text-xs text-slate-400 block">{t.papeterie.unitPrice}</span>
-              <span className="text-2xl font-bold font-serif text-slate-900">
-                {formatPrice(product.priceRwf, product.priceUsd, "RWF")}
-              </span>
-              <span className="text-[11px] text-slate-500 block">
-                ({formatPrice(product.priceRwf, product.priceUsd, "USD")}) • {product.unit}
-              </span>
+              <button
+                type="button"
+                onClick={handleOrderWhatsApp}
+                className="text-sm font-bold font-serif text-slate-900 text-left hover:text-green-600 transition-colors"
+              >
+                {t.papeterie.contactForAvailability}
+              </button>
             </div>
             <span className={`text-xs font-bold border px-3 py-1 rounded-full ${
               product.inStock
@@ -96,11 +92,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
               {t.papeterie.productDetails}
             </span>
             <p className="text-slate-700 leading-relaxed">
-              {product.description}
+              {localizedProduct.description}
             </p>
           </div>
 
-          {/* Quantity Selector & Live Total */}
+          {/* Quantity Selector */}
           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-900 text-xs">
@@ -128,12 +124,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
-              <span className="text-slate-600 font-medium">{t.papeterie.calculatedTotal}</span>
-              <span className="font-serif font-bold text-base text-blue-600">
-                {formatPrice(totalPriceRwf, totalPriceUsd, "RWF")}
-              </span>
-            </div>
           </div>
 
           <div className="text-[11px] text-slate-500">

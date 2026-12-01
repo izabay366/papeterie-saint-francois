@@ -2,32 +2,29 @@ import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
-import { randomBytes, timingSafeEqual } from 'crypto';
+import { randomBytes } from 'crypto';
 import { fileURLToPath } from 'url';
+import { createClient } from '@supabase/supabase-js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-app.use(cors());
-app.use(express.json());
-
-// Database file path
-const DATA_DIR = path.join(__dirname, 'data');
-const DB_FILE = path.join(DATA_DIR, 'database.json');
-const adminSessions = new Map();
-const ADMIN_SESSION_TTL = 8 * 60 * 60 * 1000;
-
-function loadLocalAdminCredentials() {
+function loadLocalServerEnvironment() {
   const envFile = path.resolve(__dirname, '..', '.env');
   if (!fs.existsSync(envFile)) return;
 
+  const serverKeys = new Set([
+    'ADMIN_EMAIL',
+    'SUPABASE_URL',
+    'SUPABASE_SERVICE_ROLE_KEY',
+    'SUPABASE_STORAGE_BUCKET',
+    'FRONTEND_ORIGIN',
+    'PORT',
+  ]);
   const lines = fs.readFileSync(envFile, 'utf-8').replace(/^\uFEFF/, '').split(/\r?\n/);
   for (const line of lines) {
-    const match = line.match(/^\s*(?:export\s+)?(ADMIN_EMAIL|ADMIN_PASSWORD)\s*=\s*(.*?)\s*$/);
-    if (!match || process.env[match[1]] !== undefined) continue;
+    const match = line.match(/^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*?)\s*$/);
+    if (!match || !serverKeys.has(match[1]) || process.env[match[1]] !== undefined) continue;
 
     let value = match[2];
     if (
@@ -42,31 +39,107 @@ function loadLocalAdminCredentials() {
   }
 }
 
-loadLocalAdminCredentials();
+loadLocalServerEnvironment();
 
-function isValidAdminCredential(input, expected) {
-  const inputBuffer = Buffer.from(input);
-  const expectedBuffer = Buffer.from(expected);
-  return inputBuffer.length === expectedBuffer.length && timingSafeEqual(inputBuffer, expectedBuffer);
+const app = express();
+const PORT = process.env.PORT || 5000;
+const allowedOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:4000,http://127.0.0.1:4000')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean);
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseStorageBucket = process.env.SUPABASE_STORAGE_BUCKET || 'business-image';
+const hasSupabaseCredentials = Boolean(supabaseUrl && supabaseServiceRoleKey);
+
+if (Boolean(supabaseUrl) !== Boolean(supabaseServiceRoleKey)) {
+  throw new Error('Set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or leave both unset for local development.');
 }
 
-function requireAdmin(req, res, next) {
-  const token = req.get('Authorization')?.replace(/^Bearer\s+/i, '');
-  const expiresAt = token ? adminSessions.get(token) : undefined;
+if (process.env.NODE_ENV === 'production' && !hasSupabaseCredentials) {
+  throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required in production.');
+}
 
-  if (!expiresAt || expiresAt <= Date.now()) {
-    if (token) adminSessions.delete(token);
-    return res.status(401).json({ error: 'Please sign in again to manage the catalog.' });
+const supabase = hasSupabaseCredentials
+  ? createClient(supabaseUrl, supabaseServiceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    })
+  : null;
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json());
+
+// Database file path
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'database.json');
+const PRODUCT_IMAGE_DIR = path.join(DATA_DIR, 'product-images');
+const PRODUCT_IMAGE_TYPES = new Map([
+  ['image/jpeg', { extension: 'jpg', signature: bytes => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff }],
+  ['image/png', { extension: 'png', signature: bytes => bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) }],
+  ['image/webp', { extension: 'webp', signature: bytes => bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP' }],
+]);
+
+async function requireAdmin(req, res, next) {
+  const token = req.get('Authorization')?.replace(/^Bearer\s+/i, '');
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+  if (!token) {
+    return res.status(401).json({ error: 'Sign in to access the admin console.' });
   }
 
-  req.adminToken = token;
-  next();
+  if (!supabase || !adminEmail) {
+    return res.status(503).json({ error: 'Admin authentication is not configured on the API server.' });
+  }
+
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) {
+      return res.status(401).json({ error: 'Your admin session is invalid or expired. Sign in again.' });
+    }
+
+    let claims;
+    try {
+      claims = JSON.parse(Buffer.from(payload, 'base64').toString('utf8'));
+    } catch {
+      return res.status(401).json({ error: 'Your admin session is invalid or expired. Sign in again.' });
+    }
+
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error) {
+      if (error.status === 401 || error.status === 403) {
+        return res.status(401).json({ error: 'Your admin session is invalid or expired. Sign in again.' });
+      }
+      return next(error);
+    }
+
+    if (!data.user || data.user.email?.trim().toLowerCase() !== adminEmail) {
+      return res.status(403).json({ error: 'This account is not authorized to manage the site.' });
+    }
+
+    if (claims.aal !== 'aal2') {
+      return res.status(403).json({ error: 'Complete authenticator verification to access the admin console.' });
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
+fs.mkdirSync(PRODUCT_IMAGE_DIR, { recursive: true });
+app.use('/uploads/product-images', express.static(PRODUCT_IMAGE_DIR, {
+  fallthrough: false,
+  index: false,
+  maxAge: '1y',
+  immutable: true,
+  setHeaders(res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+  },
+}));
 
 // Initial seed data if database file does not exist
 const initialDatabase = {
@@ -264,7 +337,10 @@ const initialDatabase = {
 };
 
 // Database helper functions
-function readDb() {
+let databaseState;
+let persistenceQueue = Promise.resolve();
+
+function readLocalDb() {
   if (!fs.existsSync(DB_FILE)) {
     fs.writeFileSync(DB_FILE, JSON.stringify(initialDatabase, null, 2), 'utf-8');
     return initialDatabase;
@@ -278,9 +354,57 @@ function readDb() {
   }
 }
 
-function writeDb(data) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+function readDb() {
+  if (!databaseState) throw new Error('The database has not finished initializing.');
+  return databaseState;
 }
+
+async function writeDb(data) {
+  databaseState = data;
+  const snapshot = JSON.parse(JSON.stringify(data));
+
+  if (!supabase) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(snapshot, null, 2), 'utf-8');
+    return;
+  }
+
+  persistenceQueue = persistenceQueue.catch(() => {}).then(async () => {
+    const { error } = await supabase
+      .from('app_state')
+      .upsert({ id: 'main', payload: snapshot, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  });
+  await persistenceQueue;
+}
+
+async function initializeDatabase() {
+  if (!supabase) {
+    databaseState = readLocalDb();
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('app_state')
+    .select('payload')
+    .eq('id', 'main')
+    .maybeSingle();
+  if (error) throw error;
+
+  if (data) {
+    databaseState = data.payload;
+    return;
+  }
+
+  databaseState = readLocalDb();
+  const { error: seedError } = await supabase
+    .from('app_state')
+    .insert({ id: 'main', payload: databaseState });
+  if (seedError) throw seedError;
+}
+
+const asyncRoute = handler => (req, res, next) => {
+  Promise.resolve(handler(req, res, next)).catch(next);
+};
 
 // ---------------- API ROUTES ----------------
 
@@ -346,7 +470,42 @@ function normalizeProduct(product, id) {
 }
 
 // Product management (Owner action)
-app.post('/api/products', requireAdmin, (req, res) => {
+app.post('/api/product-images', requireAdmin, (req, res, next) => {
+  const contentType = req.get('Content-Type')?.split(';')[0].toLowerCase();
+  if (!PRODUCT_IMAGE_TYPES.has(contentType)) {
+    return res.status(415).json({ error: 'Choose a JPG, PNG, or WebP image.' });
+  }
+
+  express.raw({ type: contentType, limit: '5mb' })(req, res, error => {
+    if (error) {
+      const status = error.status === 413 ? 413 : 400;
+      return res.status(status).json({
+        error: status === 413 ? 'Choose an image smaller than 5 MB.' : 'Could not read the uploaded image.',
+      });
+    }
+    next();
+  });
+}, asyncRoute(async (req, res) => {
+  const imageType = PRODUCT_IMAGE_TYPES.get(req.get('Content-Type')?.split(';')[0].toLowerCase());
+  if (!imageType || !Buffer.isBuffer(req.body) || req.body.length === 0 || !imageType.signature(req.body)) {
+    return res.status(400).json({ error: 'The selected file is not a valid JPG, PNG, or WebP image.' });
+  }
+
+  const filename = `${randomBytes(16).toString('hex')}.${imageType.extension}`;
+  if (supabase) {
+    const { error } = await supabase.storage
+      .from(supabaseStorageBucket)
+      .upload(filename, req.body, { contentType: req.get('Content-Type'), upsert: false });
+    if (error) throw error;
+    const { data } = supabase.storage.from(supabaseStorageBucket).getPublicUrl(filename);
+    return res.status(201).json({ imageUrl: data.publicUrl });
+  }
+
+  fs.writeFileSync(path.join(PRODUCT_IMAGE_DIR, filename), req.body, { flag: 'wx' });
+  res.status(201).json({ imageUrl: `/uploads/product-images/${filename}` });
+}));
+
+app.post('/api/products', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (!validateProduct(req.body)) {
     return res.status(400).json({ error: 'Enter a name, description, valid category, non-negative prices, and unit.' });
@@ -354,11 +513,11 @@ app.post('/api/products', requireAdmin, (req, res) => {
 
   const newProduct = normalizeProduct(req.body, 'prod-' + randomBytes(8).toString('hex'));
   db.products.unshift(newProduct);
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json(newProduct);
-});
+}));
 
-app.patch('/api/products/:id', requireAdmin, (req, res) => {
+app.patch('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   const index = db.products.findIndex(product => product.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Product not found.' });
@@ -367,18 +526,18 @@ app.patch('/api/products/:id', requireAdmin, (req, res) => {
   }
 
   db.products[index] = normalizeProduct(req.body, req.params.id);
-  writeDb(db);
+  await writeDb(db);
   res.json(db.products[index]);
-});
+}));
 
-app.delete('/api/products/:id', requireAdmin, (req, res) => {
+app.delete('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   const originalCount = db.products.length;
   db.products = db.products.filter(product => product.id !== req.params.id);
   if (db.products.length === originalCount) return res.status(404).json({ error: 'Product not found.' });
-  writeDb(db);
+  await writeDb(db);
   res.status(204).end();
-});
+}));
 
 function validateService(service) {
   return Boolean(
@@ -413,7 +572,7 @@ app.get('/api/services', (req, res) => {
   });
 });
 
-app.post('/api/services/initialize', requireAdmin, (req, res) => {
+app.post('/api/services/initialize', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (db.servicesInitialized === true) {
     return res.status(409).json({ error: 'Services have already been initialized.' });
@@ -424,41 +583,41 @@ app.post('/api/services/initialize', requireAdmin, (req, res) => {
 
   db.services = req.body.services.map(service => normalizeService(service, service.id));
   db.servicesInitialized = true;
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json({ services: db.services, initialized: true });
-});
+}));
 
-app.post('/api/services', requireAdmin, (req, res) => {
+app.post('/api/services', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (!validateService(req.body)) return res.status(400).json({ error: 'Enter a title, category, description, and valid deliverables.' });
   if (!Array.isArray(db.services)) db.services = [];
   const service = normalizeService(req.body, 'srv-' + randomBytes(8).toString('hex'));
   db.services.unshift(service);
   db.servicesInitialized = true;
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json(service);
-});
+}));
 
-app.patch('/api/services/:id', requireAdmin, (req, res) => {
+app.patch('/api/services/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (!Array.isArray(db.services)) db.services = [];
   const index = db.services.findIndex(service => service.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Service not found.' });
   if (!validateService(req.body)) return res.status(400).json({ error: 'Enter a title, category, description, and valid deliverables.' });
   db.services[index] = normalizeService(req.body, req.params.id);
-  writeDb(db);
+  await writeDb(db);
   res.json(db.services[index]);
-});
+}));
 
-app.delete('/api/services/:id', requireAdmin, (req, res) => {
+app.delete('/api/services/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (!Array.isArray(db.services)) db.services = [];
   const originalCount = db.services.length;
   db.services = db.services.filter(service => service.id !== req.params.id);
   if (db.services.length === originalCount) return res.status(404).json({ error: 'Service not found.' });
-  writeDb(db);
+  await writeDb(db);
   res.status(204).end();
-});
+}));
 
 // GET all inquiries (Admin)
 app.get('/api/inquiries', requireAdmin, (req, res) => {
@@ -467,7 +626,7 @@ app.get('/api/inquiries', requireAdmin, (req, res) => {
 });
 
 // POST customer inquiry (From Contact page or Joyful Advisor booking)
-app.post('/api/inquiries', (req, res) => {
+app.post('/api/inquiries', asyncRoute(async (req, res) => {
   const db = readDb();
   const { customerName, phone, email, department, service, message } = req.body;
 
@@ -488,12 +647,12 @@ app.post('/api/inquiries', (req, res) => {
   };
 
   db.inquiries.unshift(newInquiry);
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json({ success: true, inquiry: newInquiry });
-});
+}));
 
 // PATCH update inquiry status
-app.patch('/api/inquiries/:id/status', requireAdmin, (req, res) => {
+app.patch('/api/inquiries/:id/status', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   const { id } = req.params;
   const { status } = req.body;
@@ -504,11 +663,11 @@ app.patch('/api/inquiries/:id/status', requireAdmin, (req, res) => {
   }
 
   inq.status = status || inq.status;
-  writeDb(db);
+  await writeDb(db);
   res.json({ success: true, inquiry: inq });
-});
+}));
 
-app.delete('/api/inquiries/:id', requireAdmin, (req, res) => {
+app.delete('/api/inquiries/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   const inquiries = db.inquiries || [];
   const updatedInquiries = inquiries.filter(inquiry => inquiry.id !== req.params.id);
@@ -516,9 +675,9 @@ app.delete('/api/inquiries/:id', requireAdmin, (req, res) => {
     return res.status(404).json({ error: 'Inquiry not found.' });
   }
   db.inquiries = updatedInquiries;
-  writeDb(db);
+  await writeDb(db);
   res.status(204).end();
-});
+}));
 
 // GET all idea submissions (Admin)
 app.get('/api/ideas', requireAdmin, (req, res) => {
@@ -527,7 +686,7 @@ app.get('/api/ideas', requireAdmin, (req, res) => {
 });
 
 // POST new idea submission ("Share Your Ideas" form)
-app.post('/api/ideas', (req, res) => {
+app.post('/api/ideas', asyncRoute(async (req, res) => {
   const db = readDb();
   const { authorName, phone, category, text } = req.body;
 
@@ -546,11 +705,11 @@ app.post('/api/ideas', (req, res) => {
   };
 
   db.idea_submissions.unshift(newIdea);
-  writeDb(db);
+  await writeDb(db);
   res.status(201).json({ success: true, idea: newIdea });
-});
+}));
 
-app.delete('/api/ideas/:id', requireAdmin, (req, res) => {
+app.delete('/api/ideas/:id', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   const ideas = db.idea_submissions || [];
   const updatedIdeas = ideas.filter(idea => idea.id !== req.params.id);
@@ -558,53 +717,12 @@ app.delete('/api/ideas/:id', requireAdmin, (req, res) => {
     return res.status(404).json({ error: 'Community idea not found.' });
   }
   db.idea_submissions = updatedIdeas;
-  writeDb(db);
+  await writeDb(db);
   res.status(204).end();
-});
-
-// POST Admin Login
-app.post('/api/admin/login', (req, res) => {
-  const { email, password } = req.body;
-
-  if (
-    !process.env.ADMIN_EMAIL ||
-    !process.env.ADMIN_PASSWORD ||
-    process.env.ADMIN_EMAIL.trim().toLowerCase() === 'owner@example.com' ||
-    process.env.ADMIN_PASSWORD === 'change-this-to-a-strong-private-password' ||
-    process.env.ADMIN_PASSWORD.length < 12
-  ) {
-    return res.status(503).json({ error: 'Set a private ADMIN_EMAIL and an ADMIN_PASSWORD with at least 12 characters in the root .env file.' });
-  }
-
-  if (
-    typeof email !== 'string' ||
-    typeof password !== 'string' ||
-    !isValidAdminCredential(email.trim().toLowerCase(), process.env.ADMIN_EMAIL.trim().toLowerCase()) ||
-    !isValidAdminCredential(password, process.env.ADMIN_PASSWORD)
-  ) {
-    return res.status(401).json({ error: 'Invalid admin credentials.' });
-  }
-
-  const token = randomBytes(32).toString('hex');
-  adminSessions.set(token, Date.now() + ADMIN_SESSION_TTL);
-  res.json({
-    success: true,
-    token,
-    user: {
-      email: process.env.ADMIN_EMAIL,
-      role: 'owner',
-      name: 'Saint François Business Owner'
-    }
-  });
-});
-
-app.post('/api/admin/logout', requireAdmin, (req, res) => {
-  adminSessions.delete(req.adminToken);
-  res.status(204).end();
-});
+}));
 
 // GET Dashboard Stats
-app.get('/api/admin/stats', (req, res) => {
+app.get('/api/admin/stats', requireAdmin, (req, res) => {
   const db = readDb();
   res.json({
     totalProducts: db.products ? db.products.length : 0,
@@ -615,11 +733,24 @@ app.get('/api/admin/stats', (req, res) => {
   });
 });
 
-// Start Express Server
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`=======================================================`);
-  console.log(`🚀 Saint François Business Group Backend Server Live!`);
-  console.log(`📡 URL: http://localhost:${PORT}`);
-  console.log(`🗄️ Database: ${DB_FILE}`);
-  console.log(`=======================================================`);
+app.use((error, req, res, next) => {
+  console.error('API request failed:', error);
+  if (res.headersSent) return next(error);
+  res.status(500).json({ error: 'The request could not be completed.' });
+});
+
+async function startServer() {
+  await initializeDatabase();
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log('=======================================================');
+    console.log('🚀 Saint François Business Group Backend Server Live!');
+    console.log(`📡 Port: ${PORT}`);
+    console.log(`🗄️ Database: ${supabase ? 'Supabase app_state' : DB_FILE}`);
+    console.log('=======================================================');
+  });
+}
+
+startServer().catch(error => {
+  console.error('Could not start API server:', error);
+  process.exitCode = 1;
 });

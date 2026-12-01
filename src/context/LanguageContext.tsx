@@ -13,7 +13,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('sf_language') as Language;
-    return saved === 'RW' || saved === 'EN' ? saved : 'EN';
+    return saved === 'RW' || saved === 'FR' || saved === 'EN' ? saved : 'EN';
   });
 
   const setLanguage = (lang: Language) => {
@@ -22,13 +22,13 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const toggleLanguage = () => {
-    setLanguage(language === 'EN' ? 'RW' : 'EN');
+    setLanguage(language === 'EN' ? 'RW' : language === 'RW' ? 'FR' : 'EN');
   };
 
   const t = translations[language];
 
   useEffect(() => {
-    document.documentElement.lang = language === 'RW' ? 'rw' : 'en';
+    document.documentElement.lang = language === 'RW' ? 'rw' : language === 'FR' ? 'fr' : 'en';
   }, [language]);
 
   return (

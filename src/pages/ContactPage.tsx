@@ -27,9 +27,9 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="min-h-screen pb-24">
-      {/* Hero: Solid blue banner */}
-      <section className="bg-blue-600 text-white py-16 px-4 text-center">
-        <div className="max-w-4xl mx-auto space-y-4">
+      {/* Hero: Contact-themed image */}
+      <section className="sf-contact-hero text-white py-16 px-4 text-center">
+        <div className="sf-contact-hero-content max-w-4xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs font-semibold">
             <MapPin className="w-4 h-4" />
             <span>{t.contact.badge}</span>

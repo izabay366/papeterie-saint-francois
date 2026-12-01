@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -34,26 +34,33 @@ export function App() {
   return (
     <LanguageProvider>
       <Router>
-        <div className="sf-site-background min-h-screen flex flex-col font-sans antialiased text-slate-800 selection:bg-blue-600 selection:text-white">
-          <Header />
-          
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<WhoWeArePage />} />
-              <Route path="/papeterie" element={<PapeteriePage />} />
-              <Route path="/joyful-advisor" element={<JoyfulAdvisorPage />} />
-              <Route path="/publication" element={<PublicationPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-            </Routes>
-          </main>
-
-          <Footer />
-
-          <FloatingWhatsAppAction />
-        </div>
+        <AppContent />
       </Router>
     </LanguageProvider>
+  );
+}
+
+function AppContent() {
+  const isAdminPage = useLocation().pathname === "/admin";
+
+  return (
+    <div className={`${isAdminPage ? "min-h-screen" : "sf-site-background min-h-screen"} flex flex-col font-sans antialiased text-slate-800 selection:bg-blue-600 selection:text-white`}>
+      {!isAdminPage && <Header />}
+
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<WhoWeArePage />} />
+          <Route path="/papeterie" element={<PapeteriePage />} />
+          <Route path="/joyful-advisor" element={<JoyfulAdvisorPage />} />
+          <Route path="/publication" element={<PublicationPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Routes>
+      </main>
+
+      {!isAdminPage && <Footer />}
+      {!isAdminPage && <FloatingWhatsAppAction />}
+    </div>
   );
 }
 

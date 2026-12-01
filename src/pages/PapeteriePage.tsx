@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { papeterieProducts, papeterieServices } from "@/data/businessData";
-import { formatPrice } from "@/lib/utils";
 import { getProductInquiryUrl, getServiceInquiryUrl } from "@/lib/whatsapp";
 import { useLanguage } from "@/context/LanguageContext";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
@@ -8,7 +7,7 @@ import { api } from "@/services/api";
 import { ProductItem } from "@/types";
 
 export const PapeteriePage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [products, setProducts] = useState(papeterieProducts);
   const [services, setServices] = useState(papeterieServices);
   const [activeTab, setActiveTab] = useState<"products" | "services">("products");
@@ -26,12 +25,25 @@ export const PapeteriePage: React.FC = () => {
   }, []);
 
   const filteredProducts = products.filter((item) => {
+    const localized = t.papeterie.productCatalog[item.id] || item;
     const matchesCat = productCategory === "all" || item.category === productCategory;
     const matchesSearch =
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase());
+      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      localized.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      localized.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
   });
+
+  const getLocalizedProduct = (product: ProductItem) =>
+    t.papeterie.productCatalog[product.id] || product;
+
+  const getLocalizedService = (service: (typeof papeterieServices)[number]) =>
+    service.category in t.papeterie.serviceCatalog
+      ? t.papeterie.serviceCatalog[
+          service.category as keyof typeof t.papeterie.serviceCatalog
+        ]
+      : null;
 
   return (
     <div className="min-h-screen pb-24">
@@ -161,7 +173,7 @@ export const PapeteriePage: React.FC = () => {
                     <div className="-mx-6 -mt-6 mb-5 aspect-[4/3] overflow-hidden rounded-t-3xl border-b border-slate-100 bg-slate-50">
                       <img
                         src={product.imageUrl}
-                        alt={product.name}
+                        alt={getLocalizedProduct(product).name}
                         loading="lazy"
                         className="h-full w-full object-contain p-3"
                       />
@@ -186,20 +198,24 @@ export const PapeteriePage: React.FC = () => {
                   </div>
 
                   <h3 className="font-serif font-bold text-base text-slate-900">
-                    {product.name}
+                    {getLocalizedProduct(product).name}
                   </h3>
 
                   <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                    {product.description}
+                    {getLocalizedProduct(product).description}
                   </p>
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                   <div>
-                    <span className="text-sm font-bold text-slate-900 block">
-                      {formatPrice(product.priceRwf, product.priceUsd, "RWF")}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block">{product.unit}</span>
+                    <a
+                      href={getProductInquiryUrl(getLocalizedProduct(product).name, language)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold text-slate-900 block hover:text-blue-600 transition-colors"
+                    >
+                      {t.papeterie.contactForAvailability}
+                    </a>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -211,7 +227,7 @@ export const PapeteriePage: React.FC = () => {
                       {t.papeterie.detailsBtn}
                     </button>
                     <a
-                      href={getProductInquiryUrl(product.name)}
+                      href={getProductInquiryUrl(getLocalizedProduct(product).name, language)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm transition-all"
@@ -248,9 +264,15 @@ export const PapeteriePage: React.FC = () => {
                     <div className="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-6 aspect-[16/9] overflow-hidden rounded-t-3xl border-b border-slate-100 bg-slate-50">
                       <img
                         src={service.imageUrl}
-                        alt={service.title}
+                        alt={getLocalizedService(service)?.title || service.title}
                         loading="lazy"
                         className="h-full w-full object-contain p-2 sm:p-3"
+                        onError={(event) => {
+                          const fallbackImage = papeterieServices.find(item => item.id === service.id)?.imageUrl;
+                          if (fallbackImage && event.currentTarget.src !== fallbackImage) {
+                            event.currentTarget.src = fallbackImage;
+                          }
+                        }}
                       />
                     </div>
                   )}
@@ -258,27 +280,31 @@ export const PapeteriePage: React.FC = () => {
                   <div className="flex justify-end">
                     {service.badge && (
                       <span className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full border border-blue-100">
-                        {service.badge}
+                        {getLocalizedService(service)?.badge || service.badge}
                       </span>
                     )}
                   </div>
 
                   <h3 className="font-serif font-bold text-xl text-slate-900">
-                    {service.title}
+                    {getLocalizedService(service)?.title || service.title}
                   </h3>
 
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    {service.description}
+                    {getLocalizedService(service)?.description || service.description}
                   </p>
 
-                  {/* Partner badges (especially for E-Government) */}
-                  {service.partnerLogos && (
+                  {(service.category === "egov_secretariat" ||
+                    service.category === "it_training" ||
+                    service.category === "training") &&
+                    (service.partnerLogos?.length ?? 0) > 0 && (
                     <div className="pt-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                        {t.papeterie.supportedAgencies}
+                        {service.category === "egov_secretariat"
+                          ? t.papeterie.supportedAgencies
+                          : t.papeterie.trainingPartners}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {service.partnerLogos.map((logo, idx) => (
+                        {service.partnerLogos?.map((logo, idx) => (
                           <span
                             key={idx}
                             className="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-lg border border-slate-200"
@@ -295,7 +321,7 @@ export const PapeteriePage: React.FC = () => {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                       {t.papeterie.whatIncluded}
                     </span>
-                    {service.deliverables.map((item, idx) => (
+                    {(getLocalizedService(service)?.deliverables || service.deliverables).map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
                         <span>{item}</span>
@@ -307,7 +333,7 @@ export const PapeteriePage: React.FC = () => {
                 <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-xs text-slate-500 font-medium">{t.papeterie.deskAvailable}</span>
                   <a
-                    href={getServiceInquiryUrl(service.title, "Papeterie")}
+                    href={getServiceInquiryUrl(getLocalizedService(service)?.title || service.title, "Papeterie", language)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition-all"

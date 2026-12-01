@@ -5,7 +5,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { api } from "@/services/api";
 
 export const JoyfulAdvisorPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [services, setServices] = useState(joyfulServices);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
   const [clientName, setClientName] = useState("");
@@ -20,6 +20,9 @@ export const JoyfulAdvisorPage: React.FC = () => {
       ));
     });
   }, []);
+
+  const getLocalizedService = (service: (typeof joyfulServices)[number]) =>
+    t.joyful.serviceCatalog[service.category as keyof typeof t.joyful.serviceCatalog] || service;
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,32 +84,38 @@ export const JoyfulAdvisorPage: React.FC = () => {
                   <div className="-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-6 aspect-[16/9] overflow-hidden rounded-t-3xl border-b border-slate-100 bg-slate-50">
                     <img
                       src={service.imageUrl}
-                      alt={service.title}
+                      alt={getLocalizedService(service).title}
                       loading="lazy"
                       className="h-full w-full object-contain p-2 sm:p-3"
+                      onError={(event) => {
+                        const fallbackImage = joyfulServices.find(item => item.id === service.id)?.imageUrl;
+                        if (fallbackImage && event.currentTarget.src !== fallbackImage) {
+                          event.currentTarget.src = fallbackImage;
+                        }
+                      }}
                     />
                   </div>
                 )}
 
                 <div className="flex justify-end">
                   <span className="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-100">
-                    {service.badge}
+                    {getLocalizedService(service).badge}
                   </span>
                 </div>
 
                 <h3 className="font-serif font-bold text-xl text-slate-900">
-                  {service.title}
+                  {getLocalizedService(service).title}
                 </h3>
 
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  {service.description}
+                  {getLocalizedService(service).description}
                 </p>
 
                 <div className="space-y-2 pt-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                     {t.joyful.keyDeliverables}
                   </span>
-                  {service.deliverables.map((item, idx) => (
+                  {getLocalizedService(service).deliverables.map((item, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
                       <span>{item}</span>
@@ -117,7 +126,7 @@ export const JoyfulAdvisorPage: React.FC = () => {
 
               <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
                 <a
-                  href={getServiceInquiryUrl(service.title, "Joyful Advisor")}
+                  href={getServiceInquiryUrl(getLocalizedService(service).title, "Joyful Advisor", language)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ml-auto inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition-all"
@@ -196,7 +205,7 @@ export const JoyfulAdvisorPage: React.FC = () => {
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.title}>
-                      {s.title}
+                      {getLocalizedService(s).title}
                     </option>
                   ))}
                   <option value="General Business Consultation">{t.joyful.otherServiceOption}</option>

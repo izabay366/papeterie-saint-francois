@@ -2,16 +2,27 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { businessLogos } from "@/data/businessData";
-import { ArrowRight, CheckCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const WhoWeArePage: React.FC = () => {
   const { t } = useLanguage();
 
   return (
     <div className="min-h-screen">
-      {/* Blue-and-gold geometric hero */}
-      <section className="sf-who-hero text-white py-20 lg:py-28 px-4 text-center">
-        <div className="max-w-4xl mx-auto space-y-6">
+      {/* Video background hero */}
+      <section className="sf-who-hero relative isolate overflow-hidden text-white py-20 lg:py-28 px-4 text-center">
+        <video
+          className="sf-who-hero-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-hidden="true"
+          tabIndex={-1}
+        >
+          <source src="/digital-media-wallpaper.mp4" type="video/mp4" />
+        </video>
+        <div className="sf-who-hero-content relative z-10 max-w-4xl mx-auto space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs font-semibold tracking-wide uppercase">
             <span>{t.whoWeAre.badge}</span>
           </div>
@@ -60,7 +71,7 @@ export const WhoWeArePage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             
             {/* Unit 1: Papeterie Saint François */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between group">
+            <div className="sf-company-card sf-company-card--papeterie rounded-3xl p-8 border shadow-sm hover:shadow-lg transition-all flex flex-col justify-between group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="w-16 h-16 rounded-2xl bg-white border border-orange-100 p-1.5 flex items-center justify-center shrink-0">
@@ -84,16 +95,16 @@ export const WhoWeArePage: React.FC = () => {
                 </p>
 
                 <div className="space-y-2 pt-2 text-xs text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
                     <span>{t.whoWeAre.papeterieBullet1}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
                     <span>{t.whoWeAre.papeterieBullet2}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
                     <span>{t.whoWeAre.papeterieBullet3}</span>
                   </div>
                 </div>
@@ -103,7 +114,7 @@ export const WhoWeArePage: React.FC = () => {
                 <span className="text-xs font-semibold text-slate-500">{t.whoWeAre.papeterieCaption}</span>
                 <Link
                   to="/papeterie"
-                  className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 font-bold text-sm"
+                  className="sf-company-link inline-flex items-center gap-1.5 font-bold text-sm"
                 >
                   <span>{t.whoWeAre.explorePapeterie}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -112,7 +123,7 @@ export const WhoWeArePage: React.FC = () => {
             </div>
 
             {/* Unit 2: Joyful Advisor */}
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between group">
+            <div className="sf-company-card sf-company-card--joyful rounded-3xl p-8 border shadow-sm hover:shadow-lg transition-all flex flex-col justify-between group">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="w-16 h-16 rounded-2xl bg-white border border-emerald-100 p-1.5 flex items-center justify-center shrink-0">
@@ -136,16 +147,16 @@ export const WhoWeArePage: React.FC = () => {
                 </p>
 
                 <div className="space-y-2 pt-2 text-xs text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
                     <span>{t.whoWeAre.joyfulBullet1}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
                     <span>{t.whoWeAre.joyfulBullet2}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
                     <span>{t.whoWeAre.joyfulBullet3}</span>
                   </div>
                 </div>
@@ -155,7 +166,7 @@ export const WhoWeArePage: React.FC = () => {
                 <span className="text-xs font-semibold text-slate-500">{t.whoWeAre.joyfulCaption}</span>
                 <Link
                   to="/joyful-advisor"
-                  className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 font-bold text-sm"
+                  className="sf-company-link inline-flex items-center gap-1.5 font-bold text-sm"
                 >
                   <span>{t.whoWeAre.exploreJoyful}</span>
                   <ArrowRight className="w-4 h-4" />

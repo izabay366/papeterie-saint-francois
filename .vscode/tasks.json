@@ -77,6 +77,117 @@
 				"-Force"
 			],
 			"isBackground": false
+		},
+		{
+			"label": "Start Saint Francois Vite",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"127.0.0.1"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Provision Supabase Admin",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-r",
+				"dotenv/config",
+				"-e",
+				"import('@supabase/supabase-js').then(async ({createClient}) => { const url=process.env.SUPABASE_URL; const key=process.env.SUPABASE_SERVICE_ROLE_KEY; const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase(); const password=(process.env.ADMIN_PASSWORD||'').trim(); if(!url||!key||!email||!password) throw new Error('Missing Supabase admin provisioning variables'); const supabase=createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}}); const {data:{users},error:listError}=await supabase.auth.admin.listUsers({perPage:1000}); if(listError) throw listError; const existing=users.find(user=>user.email?.toLowerCase()===email); if(existing){const {error}=await supabase.auth.admin.updateUserById(existing.id,{email,password,email_confirm:true}); if(error) throw error; console.log('Updated owner account:',email);}else{const {error}=await supabase.auth.admin.createUser({email,password,email_confirm:true}); if(error) throw error; console.log('Created owner account:',email);} })"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Provision Supabase Owner",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"provision-admin"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Start Saint Francois API",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"server"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Build Saint Francois App",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Fix service image URLs",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"server/update-service-images.js"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Identify API process",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"Get-NetTCPConnection -LocalPort 5000 -State Listen | Select-Object -First 1 -ExpandProperty OwningProcess"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Inspect API listener",
+			"type": "shell",
+			"command": "Get-NetTCPConnection -LocalPort 5000 -State Listen | Select-Object -First 1 -ExpandProperty OwningProcess",
+			"isBackground": false
+		},
+		{
+			"label": "Verify API process identity",
+			"type": "shell",
+			"command": "Get-CimInstance Win32_Process -Filter 'ProcessId = 5108' | Select-Object ProcessId,CommandLine | Format-List",
+			"isBackground": false
+		},
+		{
+			"label": "Stop stale API process",
+			"type": "shell",
+			"command": "Stop-Process -Id 5108",
+			"isBackground": false
+		},
+		{
+			"label": "Check admin background video",
+			"type": "shell",
+			"command": "Get-Item 'C:\\Users\\user\\Downloads\\Premium Wave Gradient Background Tutorial - After Effects - 04.mp4' | Select-Object Name,Length; Get-ChildItem 'C:\\Users\\user\\Desktop\\papeteria st francois\\public' -Filter 'admin-background*' | Select-Object Name",
+			"isBackground": false
+		},
+		{
+			"label": "Install admin background video",
+			"type": "shell",
+			"command": "Copy-Item -LiteralPath 'C:\\Users\\user\\Downloads\\Premium Wave Gradient Background Tutorial - After Effects - 04.mp4' -Destination 'C:\\Users\\user\\Desktop\\papeteria st francois\\public\\admin-dashboard-background.mp4' -ErrorAction Stop; Get-Item 'C:\\Users\\user\\Desktop\\papeteria st francois\\public\\admin-dashboard-background.mp4' | Select-Object Name,Length",
+			"isBackground": false
+		},
+		{
+			"label": "Verify built admin video asset",
+			"type": "shell",
+			"command": "Get-Item 'C:\\Users\\user\\Desktop\\papeteria st francois\\public\\admin-dashboard-background.mp4','C:\\Users\\user\\Desktop\\papeteria st francois\\dist\\admin-dashboard-background.mp4' | Select-Object FullName,Length",
+			"isBackground": false
 		}
 	]
 }

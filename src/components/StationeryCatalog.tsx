@@ -15,9 +15,11 @@ import {
   X,
   PhoneCall
 } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { getProductInquiryUrl } from "@/lib/whatsapp";
 
 export default function StationeryCatalog() {
+  const { t, language } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<StationeryCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<{ item: StationeryItem; quantity: number }[]>([]);
@@ -72,11 +74,6 @@ export default function StationeryCatalog() {
       );
     }
   };
-
-  const totalEstimate = cart.reduce(
-    (sum, entry) => sum + entry.item.price * entry.quantity,
-    0
-  );
 
   const totalItemCount = cart.reduce((sum, entry) => sum + entry.quantity, 0);
 
@@ -194,10 +191,14 @@ export default function StationeryCatalog() {
               {/* Price & Add button */}
               <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                 <div>
-                  <span className="text-base font-bold text-slate-900">
-                    {formatCurrency(item.price)}
-                  </span>
-                  <span className="text-[10px] text-slate-400 block">{item.unit}</span>
+                  <a
+                    href={getProductInquiryUrl(item.name, language)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-base font-bold text-slate-900 hover:text-blue-600 transition-colors"
+                  >
+                    {t.papeterie.contactForAvailability}
+                  </a>
                 </div>
 
                 <button
@@ -281,7 +282,7 @@ export default function StationeryCatalog() {
                               {item.name}
                             </h4>
                             <span className="text-[11px] text-slate-500">
-                              {formatCurrency(item.price)} each
+                              {t.papeterie.contactForAvailability}
                             </span>
                           </div>
 
@@ -303,10 +304,6 @@ export default function StationeryCatalog() {
                         </div>
                       ))}
 
-                      <div className="pt-3 border-t border-slate-200 flex justify-between items-center text-sm font-bold text-slate-900">
-                        <span>Total Estimated:</span>
-                        <span className="text-orange-600 text-base">{formatCurrency(totalEstimate)}</span>
-                      </div>
 
                       {/* Client order form */}
                       <form onSubmit={handleCheckoutSubmit} className="pt-4 space-y-3 border-t border-slate-200">
