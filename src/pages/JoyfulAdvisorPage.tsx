@@ -97,12 +97,6 @@ export const JoyfulAdvisorPage: React.FC = () => {
                   </div>
                 )}
 
-                <div className="flex justify-end">
-                  <span className="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-100">
-                    {getLocalizedService(service).badge}
-                  </span>
-                </div>
-
                 <h3 className="font-serif font-bold text-xl text-slate-900">
                   {getLocalizedService(service).title}
                 </h3>
@@ -124,12 +118,12 @@ export const JoyfulAdvisorPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+              <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-center">
                 <a
                   href={getServiceInquiryUrl(getLocalizedService(service).title, "Joyful Advisor", language)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-auto inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition-all"
+                  className="inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition-all"
                 >
                   <span>{t.joyful.inquireBtn}</span>
                 </a>
