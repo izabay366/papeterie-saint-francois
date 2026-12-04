@@ -91,6 +91,10 @@ export interface Translations {
     authenticGuarantee: string;
     closeBtn: string;
     orderOnWhatsApp: string;
+    previewTextLabel: string;
+    previewTextPlaceholder: string;
+    previewInstructions: string;
+    textOnPhoto: string;
   };
   joyful: {
     badge: string;
@@ -318,6 +322,10 @@ export const translations: Record<Language, Translations> = {
       authenticGuarantee: "Authentic, high-grade stationery guaranteed.",
       closeBtn: "Close",
       orderOnWhatsApp: "Order on WhatsApp",
+      previewTextLabel: "Text on product photo",
+      previewTextPlaceholder: "Type the text to preview",
+      previewInstructions: "Drag the text on the photo with your mouse. Focus it and use the arrow keys to fine-tune its position.",
+      textOnPhoto: "Text requested on the photo",
     },
     joyful: {
       badge: "Joyful Advisor Ltd",
@@ -537,6 +545,25 @@ export const translations: Record<Language, Translations> = {
         "it-1": { name: "Imashini zo Gucapa Laser na Inkjet", description: "Imashini zihuta zo gucapa amabara n'umukara n'umweru, gukoporora, gusikana no gukoresha Wi-Fi za HP, Canon na Epson." },
         "it-2": { name: "Inkeri za HP, Canon na Epson n'Ibikoresho bya Toner", description: "Inkeri z'umwimerere z'umukara n'amabara n'ibikoresho bya toner bya laser, bitanga icapiro risobanutse kandi bimara igihe." },
         "it-3": { name: "Ibikoresho bya Mudasobwa (Mouse, Keyboard na USB)", description: "Mouse za USB, keyboards, flash drives za Kingston cyangwa SanDisk (32GB, 64GB na 128GB) n'insinga zongerera umuriro." },
+        "sch-manuscript-book": { name: "Igitabo kinini cy'imyandikire", description: "Igitabo kinini gifite igifuniko gikomeye n'impapuro z'utudirishya, gikoreshwa mu masomo no kwandikaho." },
+        "sch-colored-exercise-book": { name: "Amakaye y'imyitozo afite amabara", description: "Amakaye afite ibifuniko by'amabara, akoreshwa mu kwandikamo amasomo n'imyitozo ya buri munsi." },
+        "sch-pencil-sharpener": { name: "Amakaramu y'igiti n'agatyazura", description: "Amakaramu y'igiti n'agatyazura akoreshwa mu kwandika no gushushanya." },
+        "sch-highlighter-set": { name: "Amakaramu agaragaza amagambo y'ingenzi", description: "Amakaramu afite amabara agaragara, akoreshwa mu kugaragaza amagambo y'ingenzi mu nyandiko." },
+        "sch-jambo-notebook": { name: "Ikaye ya Jambo", description: "Ikaye y'ishuri ya Jambo ifite igifuniko cy'ubururu, ikoreshwa mu kwandika buri munsi." },
+        "sch-nkunda-amahoro-book": { name: "Ikaye y'imyitozo ya Nkunda Amahoro", description: "Ikaye y'ishuri ifite igifuniko cya Nkunda Amahoro n'ahantu ho kwandika amakuru y'umunyeshuri." },
+        "sch-pen-holder": { name: "Agakoresho ko gushyiramo amakaramu", description: "Agakoresho k'icyuma gikoreshwa ku meza mu gutunganya amakaramu, amakasi n'ibindi bikoresho bito." },
+        "sch-periodic-table": { name: "Imbonerahamwe y'ibinyabutabire", description: "Imbonerahamwe y'ibinyabutabire ifasha abanyeshuri kwiga no gukoreshwa mu ishuri." },
+        "off-adhesive-tape": { name: "Tape ifatanya impande zombi", description: "Tape ifatanya impande zombi, ikoreshwa mu biro, mu ishuri no mu mirimo y'ubukorikori." },
+        "off-stamp-pad": { name: "Agakoresho ko gushyiraho wino ya kashe", description: "Agakoresho karimo wino gakoreshwa mu gushyiraho kashe isanzwe; ibara rya wino riterwa n'ibihari." },
+        "it-brother-printer": { name: "Mucapyi ya Brother ikora imirimo myinshi", description: "Mucapyi ya Brother ikoreshwa mu gucapa no gukoporora inyandiko za buri munsi." },
+        "it-canon-printer": { name: "Mucapyi ya Canon", description: "Mucapyi ya Canon ikoreshwa mu gucapa inyandiko; ubwoko n'imikorere byayo biterwa n'ibihari." },
+        "it-hp-printer": { name: "Mucapyi ya HP", description: "Mucapyi ya HP ikoreshwa mu gucapa inyandiko; ubwoko n'imikorere byayo biterwa n'ibihari." },
+        "it-laptop": { name: "Mudasobwa igendanwa", description: "Mudasobwa igendanwa ikoreshwa mu kwiga, mu kazi ko mu biro no mu bindi bikorwa bya buri munsi; ubushobozi bwayo buterwa n'ubwoko buhari." },
+        "it-ink-refill-bottles": { name: "Amacupa y'ino yo gucapa", description: "Amacupa y'ino y'umukara, cyan, magenta n'umuhondo; kureba niba bihura na mucapyi yawe birakenewe." },
+        "it-keyboard": { name: "Mwandikisho ya mudasobwa", description: "Mwandikisho ya mudasobwa ikoreshwa mu kwandika buri munsi." },
+        "it-mouse": { name: "Mouse ya mudasobwa ifite umugozi", description: "Mouse ya mudasobwa ifite umugozi wa USB, ikoreshwa kuri mudasobwa isanzwe." },
+        "it-sandisk-flash-drive": { name: "Flash ya SanDisk", description: "Flash ya SanDisk ikoreshwa mu kubika no kwimura amadosiye; ubushobozi bwayo buterwa n'ibihari." },
+        "it-toner-cartridge": { name: "Toner ya mucapyi ya laser", description: "Toner ikoreshwa muri mucapyi ya laser; ubwoko n'amabara byayo biterwa n'ibihari." },
       },
       deskAvailable: "Biboneka ku biro bya Saint François",
       detailsBtn: "Ibisobanuro",
@@ -552,6 +579,10 @@ export const translations: Record<Language, Translations> = {
       authenticGuarantee: "Ibikoresho byiza kandi by'umwimerere turabyizeza.",
       closeBtn: "Funga",
       orderOnWhatsApp: "Tumiza kuri WhatsApp",
+      previewTextLabel: "Amagambo ku ifoto y'igicuruzwa",
+      previewTextPlaceholder: "Andika amagambo ushaka kureba",
+      previewInstructions: "Kurura amagambo ku ifoto ukoresheje imbeba. Yatoranye maze ukoreshe imyambi ya keyboard kugira ngo uhindure aho ari.",
+      textOnPhoto: "Amagambo ashyirwa ku ifoto",
     },
     joyful: {
       badge: "Joyful Advisor Ltd",
@@ -737,7 +768,7 @@ export const translations: Record<Language, Translations> = {
       valuesTitle: "Nos valeurs",
       valuesDesc: "Intégrité, confidentialité des clients, excellence pratique, rapidité de service et engagement profond en faveur du développement socio-économique du Rwanda.",
       pubBadge: "Publication",
-      pubTitle: "Customer Care to Improve Sales Volume",
+      pubTitle: "Le service client pour augmenter le volume des ventes",
       pubDesc: "Un guide pratique pour améliorer le service client et développer durablement le volume des ventes.",
       pubBtn: "Découvrir le livre",
     },
@@ -798,6 +829,25 @@ export const translations: Record<Language, Translations> = {
         "it-1": { name: "Imprimantes multifonctions laser et jet d'encre", description: "Imprimantes multifonctions rapides couleur et monochrome (impression, copie, numérisation et Wi-Fi) HP, Canon et Epson." },
         "it-2": { name: "Encres HP, Canon et Epson et cartouches toner", description: "Encres authentiques haute capacité et cartouches toner laser noires et couleur pour des impressions nettes." },
         "it-3": { name: "Accessoires informatiques (souris, claviers, clés USB)", description: "Souris USB ergonomiques, claviers, clés Kingston ou SanDisk (32, 64 et 128 Go) et rallonges." },
+        "sch-manuscript-book": { name: "Cahier de manuscrit grand format", description: "Grand cahier à couverture rigide et pages quadrillées, adapté aux cours, aux notes et aux exercices." },
+        "sch-colored-exercise-book": { name: "Cahiers d'exercices colorés", description: "Cahiers scolaires à couvertures colorées pour les notes et les exercices du quotidien." },
+        "sch-pencil-sharpener": { name: "Crayons à papier et taille-crayon", description: "Crayons à papier et taille-crayon pour les cours, le dessin et l'usage quotidien." },
+        "sch-highlighter-set": { name: "Surligneurs", description: "Surligneurs de couleurs vives pour repérer les informations importantes dans les notes et les documents." },
+        "sch-jambo-notebook": { name: "Cahier Jambo", description: "Cahier scolaire Jambo à couverture bleue résistante, pour l'écriture quotidienne." },
+        "sch-nkunda-amahoro-book": { name: "Cahier scolaire Nkunda Amahoro", description: "Cahier d'exercices avec une couverture Nkunda Amahoro et des espaces pour les informations de l'élève." },
+        "sch-pen-holder": { name: "Pot à crayons en maille métallique", description: "Pot de bureau en maille pour ranger stylos, crayons, ciseaux et petits accessoires." },
+        "sch-periodic-table": { name: "Tableau périodique des éléments", description: "Tableau de référence pour l'affichage en classe et l'étude des éléments chimiques." },
+        "off-adhesive-tape": { name: "Ruban adhésif double face", description: "Rouleau de ruban adhésif double face pour le bureau, l'école et les travaux manuels." },
+        "off-stamp-pad": { name: "Encreur pour tampon", description: "Encreur pour tampons manuels; la couleur de l'encre dépend de la disponibilité." },
+        "it-brother-printer": { name: "Imprimante multifonction Brother", description: "Imprimante Brother destinée à l'impression et à la copie de documents au quotidien." },
+        "it-canon-printer": { name: "Imprimante Canon", description: "Imprimante Canon pour les documents et les impressions du quotidien; le modèle et les fonctions dépendent de la disponibilité." },
+        "it-hp-printer": { name: "Imprimante HP", description: "Imprimante HP pour les documents et les impressions du quotidien; le modèle et les fonctions dépendent de la disponibilité." },
+        "it-laptop": { name: "Ordinateur portable", description: "Ordinateur portable pour les études, le travail de bureau et les usages quotidiens; les caractéristiques dépendent du modèle disponible." },
+        "it-ink-refill-bottles": { name: "Flacons d'encre de recharge pour imprimante", description: "Flacons d'encre noire, cyan, magenta et jaune; vérifier la compatibilité avec le modèle d'imprimante." },
+        "it-keyboard": { name: "Clavier d'ordinateur", description: "Clavier d'ordinateur pour la saisie et l'utilisation quotidienne." },
+        "it-mouse": { name: "Souris d'ordinateur filaire", description: "Souris USB filaire pour l'utilisation quotidienne d'un ordinateur de bureau." },
+        "it-sandisk-flash-drive": { name: "Clé USB SanDisk", description: "Clé USB SanDisk pour transporter des fichiers; les capacités disponibles dépendent du stock." },
+        "it-toner-cartridge": { name: "Cartouche de toner laser", description: "Cartouche toner pour imprimante laser; les modèles et les couleurs dépendent de la disponibilité." },
       },
       deskAvailable: "Disponible au comptoir",
       detailsBtn: "Détails",
@@ -813,6 +863,10 @@ export const translations: Record<Language, Translations> = {
       authenticGuarantee: "Produits authentiques et de haute qualité garantis.",
       closeBtn: "Fermer",
       orderOnWhatsApp: "Commander sur WhatsApp",
+      previewTextLabel: "Texte sur la photo du produit",
+      previewTextPlaceholder: "Saisissez le texte à prévisualiser",
+      previewInstructions: "Faites glisser le texte sur la photo avec la souris. Sélectionnez-le puis utilisez les flèches du clavier pour ajuster sa position.",
+      textOnPhoto: "Texte demandé sur la photo",
     },
     joyful: {
       ...({} as Translations["joyful"]),
@@ -871,7 +925,7 @@ export const translations: Record<Language, Translations> = {
     publication: {
       ...({} as Translations["publication"]),
       badge: "Publication",
-      heroTitle: "\"Customer Care to Improve Sales Volume\"",
+      heroTitle: "\"Le service client pour augmenter le volume des ventes\"",
       heroSub: "Par Munyampundu Vedaste.",
       bookSeries: "Série Développement des affaires",
       authorLabel: "Auteur",

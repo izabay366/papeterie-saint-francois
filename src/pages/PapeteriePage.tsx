@@ -14,6 +14,9 @@ export const PapeteriePage: React.FC = () => {
   const [productCategory, setProductCategory] = useState<"all" | "school" | "office" | "it">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+  const [unavailableProductImages, setUnavailableProductImages] = useState<Set<string>>(
+    () => new Set()
+  );
 
   useEffect(() => {
     api.getProducts().then(setProducts);
@@ -26,13 +29,15 @@ export const PapeteriePage: React.FC = () => {
 
   const filteredProducts = products.filter((item) => {
     const localized = t.papeterie.productCatalog[item.id] || item;
+    const hasProductPhoto =
+      Boolean(item.imageUrl?.trim()) && !unavailableProductImages.has(item.id);
     const matchesCat = productCategory === "all" || item.category === productCategory;
     const matchesSearch =
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       localized.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       localized.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
+    return hasProductPhoto && matchesCat && matchesSearch;
   });
 
   const getLocalizedProduct = (product: ProductItem) =>
@@ -176,6 +181,11 @@ export const PapeteriePage: React.FC = () => {
                         alt={getLocalizedProduct(product).name}
                         loading="lazy"
                         className="h-full w-full object-contain p-3"
+                        onError={() => {
+                          setUnavailableProductImages((current) =>
+                            new Set(current).add(product.id)
+                          );
+                        }}
                       />
                     </div>
                   )}
@@ -276,14 +286,6 @@ export const PapeteriePage: React.FC = () => {
                       />
                     </div>
                   )}
-
-                  <div className="flex justify-end">
-                    {service.badge && (
-                      <span className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full border border-blue-100">
-                        {getLocalizedService(service)?.badge || service.badge}
-                      </span>
-                    )}
-                  </div>
 
                   <h3 className="font-serif font-bold text-xl text-slate-900">
                     {getLocalizedService(service)?.title || service.title}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ProductItem } from "@/types";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,6 +11,16 @@ interface ProductDetailModalProps {
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClose }) => {
   const { t } = useLanguage();
   const [quantity, setQuantity] = useState(1);
+  const [previewText, setPreviewText] = useState("");
+  const [textPosition, setTextPosition] = useState({ x: 50, y: 50 });
+  const [isDraggingText, setIsDraggingText] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setPreviewText("");
+    setTextPosition({ x: 50, y: 50 });
+    setIsDraggingText(false);
+  }, [product?.id]);
 
   if (!product) return null;
 
@@ -20,14 +30,46 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
     const msg = t.papeterie.orderMessage
       .replace("{quantity}", String(quantity))
       .replace("{productName}", localizedProduct.name);
+    const customization = previewText.trim()
+      ? `\n${t.papeterie.textOnPhoto}: "${previewText.trim()}"`
+      : "";
 
-    window.open(getWhatsAppUrl(msg), "_blank");
+    window.open(getWhatsAppUrl(`${msg}${customization}`), "_blank");
+  };
+
+  const moveTextToPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingText || !previewRef.current) return;
+
+    const bounds = previewRef.current.getBoundingClientRect();
+    const x = ((event.clientX - bounds.left) / bounds.width) * 100;
+    const y = ((event.clientY - bounds.top) / bounds.height) * 100;
+    setTextPosition({
+      x: Math.max(0, Math.min(100, x)),
+      y: Math.max(0, Math.min(100, y)),
+    });
+  };
+
+  const nudgeText = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const movements = {
+      ArrowLeft: { x: -2, y: 0 },
+      ArrowRight: { x: 2, y: 0 },
+      ArrowUp: { x: 0, y: -2 },
+      ArrowDown: { x: 0, y: 2 },
+    };
+    const movement = movements[event.key as keyof typeof movements];
+    if (!movement) return;
+
+    event.preventDefault();
+    setTextPosition((position) => ({
+      x: Math.max(0, Math.min(100, position.x + movement.x)),
+      y: Math.max(0, Math.min(100, position.y + movement.y)),
+    }));
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-white max-w-lg w-full rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn"
+        className="bg-white max-w-4xl w-full max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar */}
@@ -54,15 +96,65 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 space-y-5 text-xs sm:text-sm">
+        <div className="p-6 space-y-5 text-xs sm:text-sm overflow-y-auto">
           
           {product.imageUrl && (
-            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
-              <img
-                src={product.imageUrl}
-                alt={localizedProduct.name}
-                className="h-full w-full object-contain p-3"
-              />
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
+              <div
+                ref={previewRef}
+                className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-100 bg-slate-50 touch-none"
+                onPointerMove={moveTextToPointer}
+                onPointerUp={() => setIsDraggingText(false)}
+                onPointerCancel={() => setIsDraggingText(false)}
+              >
+                <img
+                  src={product.imageUrl}
+                  alt={localizedProduct.name}
+                  draggable={false}
+                  className="h-full w-full object-contain p-3 pointer-events-none select-none"
+                />
+                {previewText.trim() && (
+                  <div
+                    role="group"
+                    tabIndex={0}
+                    aria-label={t.papeterie.previewInstructions}
+                    onKeyDown={nudgeText}
+                    onPointerDown={(event) => {
+                      if (event.button !== 0) return;
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      setIsDraggingText(true);
+                    }}
+                    onPointerUp={() => setIsDraggingText(false)}
+                    onPointerCancel={() => setIsDraggingText(false)}
+                    className={`absolute max-w-[90%] -translate-x-1/2 -translate-y-1/2 whitespace-pre-wrap break-words rounded bg-white/80 px-2 py-1 text-center font-bold text-slate-900 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                      isDraggingText ? "cursor-grabbing" : "cursor-grab"
+                    }`}
+                    style={{ left: `${textPosition.x}%`, top: `${textPosition.y}%` }}
+                  >
+                    {previewText}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="product-preview-text"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                >
+                  {t.papeterie.previewTextLabel}
+                </label>
+                <textarea
+                  id="product-preview-text"
+                  value={previewText}
+                  onChange={(event) => setPreviewText(event.target.value)}
+                  placeholder={t.papeterie.previewTextPlaceholder}
+                  rows={4}
+                  className="w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+                <p className="text-[11px] leading-relaxed text-slate-500">
+                  {t.papeterie.previewInstructions}
+                </p>
+              </div>
             </div>
           )}
 
@@ -133,7 +225,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+        <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
             className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors"
