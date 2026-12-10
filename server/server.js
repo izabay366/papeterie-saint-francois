@@ -172,8 +172,6 @@ const initialDatabase = {
       nameRw: "Amakaye y'Umwimerere y'Abanyeshuri (Cahiers)",
       category: "school",
       description: "Quality lined, squared, and graph notebooks (96 / 192 pages) suitable for primary, secondary, and university students.",
-      priceRwf: 800,
-      priceUsd: 0.60,
       unit: "per unit",
       inStock: true,
       featured: true
@@ -184,8 +182,6 @@ const initialDatabase = {
       nameRw: "Ibikoresho by'Imibare (Boîte Géométrique & Rulers)",
       category: "school",
       description: "Complete metal and transparent geometry tins including protractor, set squares, compass, divider, and 30cm rulers.",
-      priceRwf: 2500,
-      priceUsd: 1.90,
       unit: "per set",
       inStock: true,
       featured: true
@@ -196,8 +192,6 @@ const initialDatabase = {
       nameRw: "Amakaramu y'Ibara n'Amasuka (Bic & Pencils)",
       category: "school",
       description: "Smooth-writing blue, black, and red pens, plus 12-pack and 24-pack artist colored pencils and sharpeners.",
-      priceRwf: 3500,
-      priceUsd: 2.70,
       unit: "box / pack",
       inStock: true,
       featured: false
@@ -208,9 +202,40 @@ const initialDatabase = {
       nameRw: "Ikirabo Cyera n'icy'Amabara cy'Amashuri (Chalk)",
       category: "school",
       description: "High-grade non-toxic blackboard chalk for schools and training academies.",
-      priceRwf: 3000,
-      priceUsd: 2.30,
       unit: "box of 100",
+      inStock: true,
+      featured: false
+    },
+    {
+      id: "sch-backpack-for-pc",
+      name: "Backpack for Laptop",
+      nameRw: "Igikapu cyo mu mugongo cya Mudasobwa",
+      category: "school",
+      description: "A backpack for carrying a laptop and everyday school or work essentials.",
+      imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/back%20pack%20for%20pc.png",
+      unit: "per bag",
+      inStock: true,
+      featured: false
+    },
+    {
+      id: "sch-laptop-bag",
+      name: "Laptop Bag",
+      nameRw: "Igikapu cya Mudasobwa",
+      category: "school",
+      description: "A bag for carrying and protecting a laptop while travelling to school or work.",
+      imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/laptop%20bag%20.png",
+      unit: "per bag",
+      inStock: true,
+      featured: false
+    },
+    {
+      id: "sch-school-bag-children",
+      name: "School Bag for Children",
+      nameRw: "Igikapu cy'Ishuri cy'Abana",
+      category: "school",
+      description: "A school bag for children to carry books and everyday school supplies.",
+      imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/school%20bag%20for%20children%20.png",
+      unit: "per bag",
       inStock: true,
       featured: false
     },
@@ -220,8 +245,6 @@ const initialDatabase = {
       nameRw: "Impapuro zo Gucapaho za A4 (Ramme 500)",
       category: "office",
       description: "High-brightness, jam-free A4 paper reams (500 sheets) ideal for high-volume office printing and official documents.",
-      priceRwf: 6500,
-      priceUsd: 5.00,
       unit: "per ream (500 sheets)",
       inStock: true,
       featured: true
@@ -232,8 +255,6 @@ const initialDatabase = {
       nameRw: "Amadosiye Akomeye yo Kubikamo Impapuro (Classeurs)",
       category: "office",
       description: "Rigid 75mm spine document storage binders with metal edge protectors for company archives and accounting files.",
-      priceRwf: 4500,
-      priceUsd: 3.50,
       unit: "per binder",
       inStock: true,
       featured: true
@@ -244,8 +265,6 @@ const initialDatabase = {
       nameRw: "Kora Kashe y'Ubucuruzi (Trodat Self-Inking Stamp)",
       category: "office",
       description: "Trodat Printy self-inking stamps customized with your company name, registration number (TIN), and logo.",
-      priceRwf: 25000,
-      priceUsd: 19.00,
       unit: "per stamp",
       inStock: true,
       featured: true
@@ -256,8 +275,6 @@ const initialDatabase = {
       nameRw: "Agasimbuzo, Ibyuma n'Umutego w'Impapuro (Agrafeuse & Tape)",
       category: "office",
       description: "Office staplers (20 to 100 sheets capacity), standard No. 10 / 24/6 staples, and durable adhesive packing tapes.",
-      priceRwf: 7500,
-      priceUsd: 5.80,
       unit: "per item",
       inStock: true,
       featured: false
@@ -268,8 +285,6 @@ const initialDatabase = {
       nameRw: "Imashini Zicapa Z'Ibiro (Printers HP, Canon, Epson)",
       category: "it",
       description: "High-speed color and monochrome multifunction printers (Print, Copy, Scan, Wi-Fi) from HP, Canon, and Epson.",
-      priceRwf: 195000,
-      priceUsd: 150.00,
       unit: "per unit",
       inStock: true,
       featured: true
@@ -280,8 +295,6 @@ const initialDatabase = {
       nameRw: "Wino z'Umwimerere (Cartridges & Toners HP / Canon / Epson)",
       category: "it",
       description: "Genuine high-yield black and color replacement ink tanks and laser toner cartridges for crisp printing.",
-      priceRwf: 18000,
-      priceUsd: 14.00,
       unit: "per cartridge / bottle",
       inStock: true,
       featured: true
@@ -292,8 +305,6 @@ const initialDatabase = {
       nameRw: "Ibikoresho bya Mudasobwa (Mice, Keyboards, Flash Disks)",
       category: "it",
       description: "Ergonomic USB optical mice, keyboards, Kingston/SanDisk flash drives (32GB, 64GB, 128GB), and extension cables.",
-      priceRwf: 9000,
-      priceUsd: 7.00,
       unit: "per unit",
       inStock: true,
       featured: false
@@ -305,8 +316,6 @@ const initialDatabase = {
       category: "school",
       description: "A large hard-cover manuscript notebook with squared pages for schoolwork, notes, and records.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/big%20notebook%20fis.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per book",
       inStock: true,
       featured: false
@@ -318,8 +327,6 @@ const initialDatabase = {
       category: "school",
       description: "Colour-covered exercise books for school notes and everyday class assignments.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/colered%20exercise%20book%20.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per book",
       inStock: true,
       featured: false
@@ -331,8 +338,6 @@ const initialDatabase = {
       category: "school",
       description: "Bright-coloured highlighter pens for marking important information in notes and documents.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/highlighter.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per set",
       inStock: true,
       featured: false
@@ -344,8 +349,6 @@ const initialDatabase = {
       category: "school",
       description: "A Jambo-branded school notebook with a durable blue cover for everyday writing.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/jambo%20notebook.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per book",
       inStock: true,
       featured: false
@@ -357,8 +360,6 @@ const initialDatabase = {
       category: "school",
       description: "A school exercise book with the Nkunda Amahoro cover and spaces for student details.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/nkundamahoro.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per book",
       inStock: true,
       featured: false
@@ -370,8 +371,6 @@ const initialDatabase = {
       category: "school",
       description: "A mesh desk cup for organizing pens, pencils, scissors, and other small stationery.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/pen%20holder.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per holder",
       inStock: true,
       featured: false
@@ -383,8 +382,6 @@ const initialDatabase = {
       category: "school",
       description: "A periodic table reference chart for classroom display and student study.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/periodical%20.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per chart",
       inStock: true,
       featured: false
@@ -396,8 +393,6 @@ const initialDatabase = {
       category: "office",
       description: "A double-sided adhesive tape roll for general office, school, and craft use.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/adhesive%20tape.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per roll",
       inStock: true,
       featured: false
@@ -409,8 +404,6 @@ const initialDatabase = {
       category: "it",
       description: "A Brother multifunction printer for everyday document printing and copying.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/brother%20printer.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per printer",
       inStock: true,
       featured: false
@@ -422,8 +415,6 @@ const initialDatabase = {
       category: "it",
       description: "Printer ink refill bottles shown in black, cyan, magenta, and yellow; compatibility depends on printer model.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/cartidge%20ink.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per bottle",
       inStock: true,
       featured: false
@@ -435,8 +426,6 @@ const initialDatabase = {
       category: "it",
       description: "A compact computer keyboard for everyday typing.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/keyboard.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per keyboard",
       inStock: true,
       featured: false
@@ -448,8 +437,6 @@ const initialDatabase = {
       category: "it",
       description: "A wired USB computer mouse for everyday desktop use.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/mouse%20.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per mouse",
       inStock: true,
       featured: false
@@ -461,8 +448,6 @@ const initialDatabase = {
       category: "it",
       description: "A SanDisk USB flash drive for portable file storage; capacity options depend on stock.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/sandisk%20flash%20.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per drive",
       inStock: true,
       featured: false
@@ -474,8 +459,6 @@ const initialDatabase = {
       category: "it",
       description: "A laser-printer toner cartridge; model compatibility and colour options depend on availability.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/toner%20catridge.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per cartridge",
       inStock: true,
       featured: false
@@ -487,8 +470,6 @@ const initialDatabase = {
       category: "school",
       description: "Writing pencils and a sharpener for schoolwork, drawing, and everyday use.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/pencil%20and%20sharpenr.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per set",
       inStock: true,
       featured: false
@@ -500,8 +481,6 @@ const initialDatabase = {
       category: "office",
       description: "An ink pad for use with manual rubber stamps; ink colour depends on availability.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/stamp%20pad.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per pad",
       inStock: true,
       featured: false
@@ -513,8 +492,6 @@ const initialDatabase = {
       category: "it",
       description: "A Canon printer for documents and other everyday printing; model and functions depend on availability.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/canon%20printer.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per printer",
       inStock: true,
       featured: false
@@ -526,8 +503,6 @@ const initialDatabase = {
       category: "it",
       description: "An HP printer for documents and other everyday printing; model and functions depend on availability.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/hp%20printer.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per printer",
       inStock: true,
       featured: false
@@ -539,8 +514,6 @@ const initialDatabase = {
       category: "it",
       description: "A laptop for study, office work, and everyday computing; specifications depend on the available model.",
       imageUrl: "https://xaxkxkegnkeuunsdfenx.supabase.co/storage/v1/object/public/business-image/laptop%20.png",
-      priceRwf: 0,
-      priceUsd: 0,
       unit: "per laptop",
       inStock: true,
       featured: false
@@ -584,7 +557,7 @@ const initialDatabase = {
 };
 
 // Database helper functions
-const PRODUCT_CATALOG_SEED_VERSION = 2;
+const PRODUCT_CATALOG_SEED_VERSION = 3;
 const PRODUCT_CATALOG_SEED_IDS = [
   "sch-manuscript-book",
   "sch-colored-exercise-book",
@@ -604,7 +577,15 @@ const PRODUCT_CATALOG_SEED_IDS = [
   "it-keyboard",
   "it-mouse",
   "it-sandisk-flash-drive",
-  "it-toner-cartridge"
+  "it-toner-cartridge",
+  "sch-backpack-for-pc",
+  "sch-laptop-bag",
+  "sch-school-bag-children"
+];
+const PRODUCT_CATALOG_LATEST_SEED_IDS = [
+  "sch-backpack-for-pc",
+  "sch-laptop-bag",
+  "sch-school-bag-children"
 ];
 let databaseState;
 let persistenceQueue = Promise.resolve();
@@ -646,9 +627,80 @@ async function writeDb(data) {
   await persistenceQueue;
 }
 
+function addMissingSeedProducts(storedState, seedIds) {
+  const products = Array.isArray(storedState.products) ? storedState.products : [];
+  const existingIds = new Set(products.map(product => product.id));
+  const newProducts = initialDatabase.products.filter(product =>
+    seedIds.includes(product.id) && !existingIds.has(product.id)
+  );
+  return {
+    ...storedState,
+    products: [...products, ...newProducts],
+    productCatalogSeedVersion: PRODUCT_CATALOG_SEED_VERSION
+  };
+}
+
+// One-time cleanup of products that are already stored:
+// - removes the old priceRwf / priceUsd fields (prices are no longer used)
+// - fills an EMPTY or missing nameRw from the seed list (never overwrites a name the owner set)
+// - sets a missing featured flag (from the seed list, otherwise false)
+// Returns changed: false when nothing needed fixing, so the database is only written when necessary.
+function cleanStoredProducts(storedState) {
+  if (!Array.isArray(storedState.products)) {
+    return { state: storedState, changed: false, fixedIds: [] };
+  }
+
+  const seedById = new Map(initialDatabase.products.map(product => [product.id, product]));
+  const fixedIds = [];
+
+  const products = storedState.products.map(product => {
+    const { priceRwf, priceUsd, ...cleaned } = product;
+    const seed = seedById.get(product.id);
+    let changed = priceRwf !== undefined || priceUsd !== undefined;
+
+    if (typeof cleaned.nameRw !== 'string' || !cleaned.nameRw.trim()) {
+      const seedNameRw = seed && typeof seed.nameRw === 'string' ? seed.nameRw : '';
+      if (cleaned.nameRw !== seedNameRw) {
+        cleaned.nameRw = seedNameRw;
+        changed = true;
+      }
+    }
+
+    if (typeof cleaned.featured !== 'boolean') {
+      cleaned.featured = seed ? seed.featured === true : false;
+      changed = true;
+    }
+
+    if (changed) fixedIds.push(product.id);
+    return changed ? cleaned : product;
+  });
+
+  if (fixedIds.length === 0) {
+    return { state: storedState, changed: false, fixedIds };
+  }
+  return { state: { ...storedState, products }, changed: true, fixedIds };
+}
+
+async function saveInitialState(storedState, mustWrite) {
+  const { state, changed, fixedIds } = cleanStoredProducts(storedState);
+  if (changed) {
+    console.log(`🧹 Cleaned ${fixedIds.length} stored product(s): ${fixedIds.join(', ')}`);
+  }
+  if (mustWrite || changed) {
+    await writeDb(state);
+  } else {
+    databaseState = state;
+  }
+}
+
 async function initializeDatabase() {
   if (!supabase) {
-    databaseState = readLocalDb();
+    const storedState = readLocalDb();
+    if ((storedState.productCatalogSeedVersion || 0) < PRODUCT_CATALOG_SEED_VERSION) {
+      await saveInitialState(addMissingSeedProducts(storedState, PRODUCT_CATALOG_LATEST_SEED_IDS), true);
+    } else {
+      await saveInitialState(storedState, false);
+    }
     return;
   }
 
@@ -662,19 +714,9 @@ async function initializeDatabase() {
   if (data) {
     const storedState = data.payload;
     if ((storedState.productCatalogSeedVersion || 0) < PRODUCT_CATALOG_SEED_VERSION) {
-      const products = Array.isArray(storedState.products) ? storedState.products : [];
-      const existingIds = new Set(products.map(product => product.id));
-      const newProducts = initialDatabase.products.filter(product =>
-        PRODUCT_CATALOG_SEED_IDS.includes(product.id) && !existingIds.has(product.id)
-      );
-      databaseState = {
-        ...storedState,
-        products: [...products, ...newProducts],
-        productCatalogSeedVersion: PRODUCT_CATALOG_SEED_VERSION
-      };
-      await writeDb(databaseState);
+      await saveInitialState(addMissingSeedProducts(storedState, PRODUCT_CATALOG_SEED_IDS), true);
     } else {
-      databaseState = storedState;
+      await saveInitialState(storedState, false);
     }
     return;
   }
@@ -705,7 +747,8 @@ app.get('/api/health', (req, res) => {
 // GET all products
 app.get('/api/products', (req, res) => {
   const db = readDb();
-  let items = db.products || [];
+  // Defaults only fill fields that are missing; a product's own values always win.
+  let items = (db.products || []).map(product => ({ nameRw: '', featured: false, ...product }));
   const { category, search } = req.query;
 
   if (category && category !== 'all') {
@@ -714,8 +757,8 @@ app.get('/api/products', (req, res) => {
 
   if (search) {
     const q = search.toLowerCase();
-    items = items.filter(p => 
-      p.name.toLowerCase().includes(q) || 
+    items = items.filter(p =>
+      p.name.toLowerCase().includes(q) ||
       p.description.toLowerCase().includes(q)
     );
   }
@@ -724,16 +767,12 @@ app.get('/api/products', (req, res) => {
 });
 
 function validateProduct(product) {
-  const priceRwf = Number(product.priceRwf);
-  const priceUsd = Number(product.priceUsd);
   const validCategory = ['school', 'office', 'it'].includes(product.category);
   return Boolean(
     typeof product.name === 'string' &&
     product.name.trim() &&
     typeof product.description === 'string' &&
     validCategory &&
-    Number.isFinite(priceRwf) && priceRwf >= 0 &&
-    Number.isFinite(priceUsd) && priceUsd >= 0 &&
     typeof product.unit === 'string' && product.unit.trim()
   );
 }
@@ -746,8 +785,6 @@ function normalizeProduct(product, id) {
     category: product.category,
     description: product.description.trim(),
     imageUrl: typeof product.imageUrl === 'string' ? product.imageUrl.trim() : '',
-    priceRwf: Number(product.priceRwf),
-    priceUsd: Number(product.priceUsd),
     unit: product.unit.trim(),
     inStock: product.inStock !== false,
     featured: product.featured === true
@@ -793,7 +830,7 @@ app.post('/api/product-images', requireAdmin, (req, res, next) => {
 app.post('/api/products', requireAdmin, asyncRoute(async (req, res) => {
   const db = readDb();
   if (!validateProduct(req.body)) {
-    return res.status(400).json({ error: 'Enter a name, description, valid category, non-negative prices, and unit.' });
+    return res.status(400).json({ error: 'Enter a name, description, valid category, and unit.' });
   }
 
   const newProduct = normalizeProduct(req.body, 'prod-' + randomBytes(8).toString('hex'));
@@ -807,7 +844,7 @@ app.patch('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
   const index = db.products.findIndex(product => product.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Product not found.' });
   if (!validateProduct(req.body)) {
-    return res.status(400).json({ error: 'Enter a name, description, valid category, non-negative prices, and unit.' });
+    return res.status(400).json({ error: 'Enter a name, description, valid category, and unit.' });
   }
 
   db.products[index] = normalizeProduct(req.body, req.params.id);
