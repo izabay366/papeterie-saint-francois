@@ -118,6 +118,13 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Server-owned application state used by the Express API.
+CREATE TABLE IF NOT EXISTS app_state (
+    id TEXT PRIMARY KEY CHECK (id = 'main'),
+    payload JSONB NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
 -- ====================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- Strict adherence to Roadmap Security Rules (Page 11):
@@ -135,6 +142,10 @@ ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE idea_submissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_content ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app_state ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON app_state FROM PUBLIC, anon, authenticated;
+GRANT ALL ON app_state TO service_role;
 
 -- Check owner/admin access without querying the RLS-protected profiles table
 -- from each policy (which would otherwise block the lookup itself).

@@ -114,6 +114,29 @@ The project includes dual-mode database support:
 * **Row Level Security (RLS)**: Public read for published products/services; authenticated staff access for inquiries; strict owner control.
 * **Deployment**: Simply copy and paste the contents of `supabase/schema.sql` into the Supabase SQL Editor and configure your credentials in `.env`.
 
+## 🚀 Production Deployment
+
+The production setup uses **Vercel** for the Vite frontend, **Render** for the Express API, and **Supabase** for authentication, storage, and persistent application data. `vercel.json` provides client-side route fallback, and `render.yaml` defines the API service and its required server-only secrets.
+
+1. **Prepare Supabase**
+   - Create a Supabase project and run `supabase/schema.sql` in its SQL Editor. This creates the server-only `app_state` table used by the API.
+   - Create a public Storage bucket named `business-image` for product images.
+   - Create the owner account in Supabase Auth and enable TOTP MFA. Set `ADMIN_EMAIL` to this account's email.
+2. **Connect the frontend to Vercel**
+   - Import this repository into Vercel to get its production domain. Use `npm run build` as the build command and `dist` as the output directory.
+3. **Deploy the API to Render**
+   - Connect this repository to Render and deploy the `render.yaml` Blueprint.
+   - Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and `FRONTEND_ORIGIN` in the Render service environment. Set `FRONTEND_ORIGIN` to the exact Vercel production origin (including `https://`, without a trailing slash). The service-role key must only be entered in Render; never use it in a `VITE_` variable.
+   - Confirm the Render health check at `/api/health` reports `status: "ok"`.
+4. **Configure and deploy the frontend**
+   - Add these Vercel build environment variables: `VITE_LOCAL_API_URL` set to the Render API origin plus `/api`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`. The anon key is intended for browser use; never add the service-role key to Vercel.
+   - Deploy or redeploy after setting the variables. If you add a custom domain, update Render's `FRONTEND_ORIGIN` to that exact origin and redeploy the API.
+5. **Provision and verify admin access**
+   - Provision the Supabase owner account using `npm run provision-admin` from a trusted local environment with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL`, and a temporary `ADMIN_PASSWORD` set. Remove the temporary password after provisioning.
+   - Test public product/service loading and inquiry/idea submissions, then sign in at `/admin` and test MFA and catalog management.
+
+The API persists catalog and form data in Supabase `app_state`; local JSON storage is for development only. On the first API startup with an empty Supabase `app_state`, the server seeds it from `server/data/database.json` if that file exists, otherwise from its built-in initial data. Review the local file before deploying and only migrate records you intend to store in production; it may contain inquiry or idea submissions. Don't use the local JSON file as the ongoing production data store.
+
 ---
 
 ## 🛡️ Owner Admin Management Console

@@ -1,4 +1,4 @@
-export type Language = 'EN' | 'RW' | 'FR';
+﻿export type Language = 'EN' | 'RW' | 'FR';
 
 export interface Translations {
   nav: {
@@ -538,9 +538,9 @@ export const translations: Record<Language, Translations> = {
         "sch-2": { name: "Ibikoresho by'Ubumenyi bw'Imibare n'Imirongo Ipima", description: "Ibikoresho byuzuye birimo protractor, amakaramu yo gushushanya, compass, divider n'imirongo ipima ya cm 30." },
         "sch-3": { name: "Amakaramu n'Amakaramu y'Amabara", description: "Amakaramu y'ubururu, umukara n'umutuku yandika neza, hamwe n'amakaramu y'amabara y'udupaki twa 12 cyangwa 24 n'ibikoresho byo kuyatyaza." },
         "sch-4": { name: "Inkeri z'Ishuri Zitagira Umukungugu", description: "Inkeri z'umweru n'iz'amabara zo ku kibaho, zidafite uburozi kandi zikoreshwa mu mashuri no mu bigo by'amahugurwa." },
-        "sch-backpack-for-pc": { name: "Isakoshi ya mudasobwa igendanwa", description: "Isakoshi yo gutwaramo mudasobwa igendanwa n'ibindi bikoresho bya buri munsi by'ishuri cyangwa akazi." },
-        "sch-laptop-bag": { name: "Isakoshi ya mudasobwa", description: "Isakoshi yo gutwaramo no kurinda mudasobwa igendanwa mu rugendo rwo ku ishuri cyangwa ku kazi." },
-        "sch-school-bag-children": { name: "Isakoshi y'abana y'ishuri", description: "Isakoshi y'ishuri ifasha abana gutwaramo ibitabo n'ibikoresho by'ishuri bya buri munsi." },
+        "sch-backpack-for-pc": { name: "Igikapu cyo mu mugongo cya Mudasobwa", description: "Igikapu cyo gutwaramo mudasobwa igendanwa n'ibindi bikoresho bya buri munsi by'ishuri cyangwa akazi." },
+        "sch-laptop-bag": { name: "Igikapu cya Mudasobwa", description: "Igikapu cyo gutwaramo no kurinda mudasobwa igendanwa mu rugendo rwo ku ishuri cyangwa ku kazi." },
+        "sch-school-bag-children": { name: "Igikapu cy'Ishuri cy'Abana", description: "Igikapu cy'ishuri gifasha abana gutwaramo ibitabo n'ibikoresho by'ishuri bya buri munsi." },
         "off-1": { name: "Impapuro zo Gucapisha A4 z'Ubwiza bwo Hejuru (80 GSM)", description: "Impapuro za A4 zera kandi zitazana ikibazo mu mashini, amapaki y'impapuro 500 yo gucapisha cyane no gukora inyandiko zemewe." },
         "off-2": { name: "Amadosiye Akomeye yo Kubikamo Inyandiko", description: "Amadosiye akomeye afite ubugari bwa mm 75 n'ibyuma birinda impande, akoreshwa mu bubiko bw'ibigo no mu nyandiko z'ibaruramari." },
         "off-3": { name: "Kashe za Rubber n'Inkeri zo Gushyiraho", description: "Kashe za Trodat Printy zishyiraho inkeri, zikozweho izina ry'ikigo, nimero ya TIN n'ikirango cyacyo." },

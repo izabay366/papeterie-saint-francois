@@ -6,5 +6,9 @@ dist/
 .next/
 /server/data/product-images/
 *.sql
+!supabase/schema.sql
 *.docx
 docs/
+
+postman/
+.postman/
